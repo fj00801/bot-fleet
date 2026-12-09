@@ -1,0 +1,29 @@
+# 実験用 workflow の型。使うときは exp-XXX.yml にコピーして名前とパスを直す。
+# このファイル自体は workflow として認識されない場所に置くか、
+# コピー後に削除すること（.yml が workflows 直下にあると実行対象になる）。
+name: TEMPLATE rust monitor
+
+on:
+  workflow_dispatch: {}   # まずは手動実行のみ。定期化は schedule を足す
+  # schedule:
+  #   - cron: "*/30 * * * *"   # 30分おき（UTC）。Actions の cron は数分ずれることがある
+
+permissions:
+  contents: write   # 結果 CSV をコミットして戻すため
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run monitor
+        working-directory: experiments/XXX-name
+        run: cargo run --release
+      - name: Commit results
+        run: |
+          git config user.name "bot-fleet"
+          git config user.email "bot-fleet@example.com"
+          git add experiments/XXX-name/data/ || true
+          git diff --cached --quiet || git commit -m "data: exp-XXX $(date -u +%FT%TZ)"
+          git push
