@@ -1,0 +1,11 @@
+[package]
+name = "per-venue-quotes"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# rustls-tls: OpenSSL なしで HTTPS するため / json は使わないので外す
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+# async の実行エンジン（reqwest の async 版に必要）
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+serde_json = "1"
