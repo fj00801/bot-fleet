@@ -1,0 +1,41 @@
+name: exp-001 per-venue quotes
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: exp-001
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: experiments/001-per-venue-quotes
+      - name: Run one round
+        working-directory: experiments/001-per-venue-quotes
+        env:
+          ROUNDS: "1"
+          INTERVAL_SEC: "0"
+        run: cargo run --release
+      - name: Commit results
+        run: |
+          git config user.name "bot-fleet"
+          git config user.email "bot-fleet@example.com"
+          git add experiments/001-per-venue-quotes/data/
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "data: exp-001 $(date -u +%FT%TZ)"
+            git pull --rebase origin main
+            git push
+          fi
