@@ -1,5 +1,7 @@
 // bot-fleet 実験001「全レジ比べ」: venue を1つずつ指定して SOL→USDC の売り quote を比べる
 // 使い方: cargo run（約30分: 30秒おきに60ラウンド。1ラウンド = 3 venue を順に quote）
+//   回数と間隔は環境変数で上書きできる: ROUNDS（既定60）/ INTERVAL_SEC（既定30）
+//   Actions 用（1ラウンドだけ測って即終了）: ROUNDS=1 INTERVAL_SEC=0 cargo run
 // できるもの:
 //   data/quotes.csv  : timestamp,venue,sol_amount,out_usdc,quote_price_usd,impact_pct
 //   data/summary.csv : timestamp,best_venue,worst_venue,spread_pct
@@ -9,8 +11,8 @@ use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 // ---------- 定数（Solana 固有の値はここに集約） ----------
-const ROUNDS: usize = 60; // ラウンド数
-const INTERVAL_SECS: u64 = 30; // ラウンドの間隔（秒）
+const DEFAULT_ROUNDS: u64 = 60; // ラウンド数の既定値（環境変数 ROUNDS で上書き）
+const DEFAULT_INTERVAL_SECS: u64 = 30; // ラウンドの間隔（秒）の既定値（環境変数 INTERVAL_SEC で上書き）
 const YEN_AMOUNT: f64 = 10000.0; // 見積もり金額（円）
 const YEN_PER_USD: f64 = 155.0; // 1ドル = 何円か
 const VENUES: [&str; 3] = ["Orca V2", "Raydium", "Meteora DLMM"]; // Jupiter の dexes に渡す名前
@@ -27,6 +29,17 @@ fn now_unix() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0)
+}
+
+// 環境変数 name を数値として読む。未設定なら default。読めない値は警告を1行出して default。
+fn env_u64(name: &str, default: u64) -> u64 {
+    match std::env::var(name) {
+        Err(_) => default, // 未設定（または読めない文字列）は既定値
+        Ok(v) => v.trim().parse().unwrap_or_else(|_| {
+            eprintln!("警告: 環境変数 {}=\"{}\" は数値として読めないため、既定値 {} を使います", name, v, default);
+            default
+        }),
+    }
 }
 
 // 応答本文の先頭100文字だけ取る（エラー表示用。日本語でも文字の途中で切れない）
@@ -172,14 +185,18 @@ async fn main() {
             std::process::exit(1);
         });
 
+    // 回数と間隔は起動時に1回だけ決める（環境変数 → なければ既定値）
+    let rounds = env_u64("ROUNDS", DEFAULT_ROUNDS) as usize;
+    let interval_secs = env_u64("INTERVAL_SEC", DEFAULT_INTERVAL_SECS);
+
     println!(
         "開始: {}ラウンド × {}秒おき × {} venue。data/ に記録します。",
-        ROUNDS,
-        INTERVAL_SECS,
+        rounds,
+        interval_secs,
         VENUES.len()
     );
 
-    for round in 0..ROUNDS {
+    for round in 0..rounds {
         let ts = now_unix();
 
         // ラウンド冒頭で1回だけ数量を決め、3 venue で同じ数量を使う
@@ -230,8 +247,8 @@ async fn main() {
         }
 
         // 最後のラウンドが終わったら待たずに終了
-        if round + 1 < ROUNDS {
-            tokio::time::sleep(Duration::from_secs(INTERVAL_SECS)).await;
+        if round + 1 < rounds {
+            tokio::time::sleep(Duration::from_secs(interval_secs)).await;
         }
     }
 
