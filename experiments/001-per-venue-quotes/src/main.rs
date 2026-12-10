@@ -21,8 +21,8 @@ const USDC_MINT: &str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const QUOTE_URL: &str = "https://lite-api.jup.ag/swap/v1/quote";
 const DEXSCREENER_URL: &str =
     "https://api.dexscreener.com/token-pairs/v1/solana/So11111111111111111111111111111111111111112";
-const QUOTES_CSV: &str = "data/quotes.csv";
-const SUMMARY_CSV: &str = "data/summary.csv";
+// 出力ファイルは実行ごとに分ける（data/run-<起動時刻>-quotes.csv / -summary.csv）。
+// GitHub Actions で複数 run が同じファイルへ追記すると git の競合で失敗するため。
 
 fn now_unix() -> u64 {
     SystemTime::now()
@@ -174,12 +174,15 @@ async fn main() {
         eprintln!("data/ を作れませんでした: {}", e);
         std::process::exit(1);
     }
-    let mut quotes = open_csv(QUOTES_CSV, "timestamp,venue,sol_amount,out_usdc,quote_price_usd,impact_pct")
+    let run_id = now_unix();
+    let quotes_path = format!("data/run-{}-quotes.csv", run_id);
+    let summary_path = format!("data/run-{}-summary.csv", run_id);
+    let mut quotes = open_csv(&quotes_path, "timestamp,venue,sol_amount,out_usdc,quote_price_usd,impact_pct")
         .unwrap_or_else(|e| {
             eprintln!("{}", e);
             std::process::exit(1);
         });
-    let mut summary = open_csv(SUMMARY_CSV, "timestamp,best_venue,worst_venue,spread_pct")
+    let mut summary = open_csv(&summary_path, "timestamp,best_venue,worst_venue,spread_pct")
         .unwrap_or_else(|e| {
             eprintln!("{}", e);
             std::process::exit(1);
@@ -252,5 +255,5 @@ async fn main() {
         }
     }
 
-    println!("完了。cat data/quotes.csv / data/summary.csv で記録を見てみよう。");
+    println!("完了。cat {} / {} で記録を見てみよう。", quotes_path, summary_path);
 }

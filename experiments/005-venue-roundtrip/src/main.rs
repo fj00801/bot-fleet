@@ -20,7 +20,8 @@ const YEN_AMOUNT: f64 = 10000.0; // 出発金額（円）
 const YEN_PER_USD: f64 = 155.0; // 1ドル = 何円か
 const DEX_ORCA: &str = "Orca V2";
 const DEX_DLMM: &str = "Meteora DLMM";
-const CSV_PATH: &str = "data/roundtrip.csv";
+// 出力ファイルは実行ごとに分ける（data/run-<起動時刻>.csv）。
+// GitHub Actions で複数 run が同じファイルへ追記すると git の競合で失敗するため、CSV_PATH は main で組み立てる。
 const CSV_HEADER: &str =
     "timestamp,start_usdc,a_end_usdc,a_pnl_pct,b_end_usdc,b_pnl_pct,bench_orca_pnl_pct,bench_dlmm_pnl_pct";
 
@@ -162,10 +163,11 @@ async fn main() {
         eprintln!("data/ を作れませんでした: {}", e);
         std::process::exit(1);
     }
-    let mut file = match OpenOptions::new().create(true).append(true).open(CSV_PATH) {
+    let csv_path = format!("data/run-{}.csv", now_unix());
+    let mut file = match OpenOptions::new().create(true).append(true).open(&csv_path) {
         Ok(f) => f,
         Err(e) => {
-            eprintln!("{} を開けませんでした: {}", CSV_PATH, e);
+            eprintln!("{} を開けませんでした: {}", csv_path, e);
             std::process::exit(1);
         }
     };
@@ -223,7 +225,7 @@ async fn main() {
         }
     }
 
-    println!("完了。cat {} で記録を見てみよう。", CSV_PATH);
+    println!("完了。cat {} で記録を見てみよう。", csv_path);
 }
 
 // 画面表示用: 空文字を "-" に置き換える小さな道具（trait = 既存の型に後から足す機能）
