@@ -3,7 +3,7 @@ name: exp-005 venue roundtrip
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "12,27,42,57 * * * *"
 
 permissions:
   contents: write
@@ -24,8 +24,8 @@ jobs:
       - name: Run one round
         working-directory: experiments/005-venue-roundtrip
         env:
-          ROUNDS: "1"
-          INTERVAL_SEC: "0"
+          ROUNDS: "6"
+          INTERVAL_SEC: "120"
         run: cargo run --release
       - name: Commit results
         run: |
