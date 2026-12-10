@@ -1,0 +1,41 @@
+name: exp-003 relay gap
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "2,17,32,47 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-fleet
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: experiments/003-relay-gap
+      - name: Run rounds
+        working-directory: experiments/003-relay-gap
+        env:
+          ROUNDS: "6"
+          INTERVAL_SEC: "120"
+        run: cargo run --release
+      - name: Commit results
+        run: |
+          git config user.name "bot-fleet"
+          git config user.email "bot-fleet@example.com"
+          git add experiments/003-relay-gap/data/
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "data: exp-003 $(date -u +%FT%TZ)"
+            git pull --rebase origin main
+            git push
+          fi
