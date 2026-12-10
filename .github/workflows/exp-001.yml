@@ -3,7 +3,7 @@ name: exp-001 per-venue quotes
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
 
 permissions:
   contents: write
@@ -24,8 +24,8 @@ jobs:
       - name: Run one round
         working-directory: experiments/001-per-venue-quotes
         env:
-          ROUNDS: "1"
-          INTERVAL_SEC: "0"
+          ROUNDS: "6"
+          INTERVAL_SEC: "120"
         run: cargo run --release
       - name: Commit results
         run: |
