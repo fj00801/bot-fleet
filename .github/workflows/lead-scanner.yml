@@ -1,0 +1,38 @@
+name: lead-scanner daily digest
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 21 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-fleet
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: scanners/lead-scanner
+      - name: Run scanner
+        working-directory: scanners/lead-scanner
+        run: cargo run --release
+      - name: Commit digest
+        run: |
+          git config user.name "bot-fleet"
+          git config user.email "bot-fleet@example.com"
+          git add scanners/lead-scanner/digests/
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "digest: lead-scanner $(date -u +%F)"
+            git pull --rebase origin main
+            git push
+          fi
