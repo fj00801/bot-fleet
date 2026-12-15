@@ -1,7 +1,9 @@
 // 実験006: EVMクロスチェーン ETH 実効価格（Base × Arbitrum）
 // 同じ量の ETH（0.044 ETH ≒ ¥10,000 相当）を両チェーンで USDC に売る quote を
-// KyberSwap Aggregator API（鍵なし）で取り、チェーン間の実効価格差 gap_pct と、
+// Paraswap (Velora) API（鍵なし）で取り、チェーン間の実効価格差 gap_pct と、
 // 各チェーンの往復ロス（売り→買い戻し）を測る。
+// 当初 KyberSwap だったが、GitHub Actions の IP が Cloudflare に 403 で弾かれたため
+// 2026-12-15 に Paraswap へ差し替え（VM の datacenter IP から両チェーン quote 成功を確認）。
 // quote のみ・読み取り専用・dry-run。チェーンが失敗した回は空欄で記録して次へ進む。
 // 使い方: cargo run（ROUNDS / INTERVAL_SEC は環境変数で変更可。既定 60回 × 30秒）
 use serde::Deserialize;
@@ -10,23 +12,26 @@ use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 // ---- 定数（チェーン固有の値はここと取得層に閉じ込める）----
-const API_BASE: &str = "https://aggregator-api.kyberswap.com";
+const API_BASE: &str = "https://api.paraswap.io";
 const ETH_NATIVE: &str = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
 const ETH_DECIMALS: f64 = 1_000_000_000_000_000_000.0; // ETH は小数18桁
 const USDC_DECIMALS: f64 = 1_000_000.0; // USDC は小数6桁
 const AMOUNT_ETH_WEI: u64 = 44_000_000_000_000_000; // 0.044 ETH ≒ ¥10,000 相当
 
 struct Chain {
-    name: &'static str,      // API のパス名（base / arbitrum）
-    usdc: &'static str,      // そのチェーンの USDC アドレス
+    name: &'static str, // 表示名（base / arbitrum）
+    network: u64,       // Paraswap の network パラメータ（chainId）
+    usdc: &'static str, // そのチェーンの USDC アドレス
 }
 const CHAINS: [Chain; 2] = [
     Chain {
         name: "base",
+        network: 8453,
         usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     },
     Chain {
         name: "arbitrum",
+        network: 42161,
         usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
     },
 ];
@@ -43,29 +48,36 @@ fn env_u64(key: &str, default: u64) -> u64 {
         .unwrap_or(default)
 }
 
-// KyberSwap の応答のうち使う項目だけ。
+// Paraswap の応答のうち使う項目だけ。
 #[derive(Deserialize)]
 struct ApiResponse {
-    data: Option<ApiData>,
+    #[serde(rename = "priceRoute")]
+    price_route: Option<PriceRoute>,
 }
 
 #[derive(Deserialize)]
-struct ApiData {
-    #[serde(rename = "routeSummary")]
-    route_summary: RouteSummary,
+struct PriceRoute {
+    #[serde(rename = "destAmount")]
+    dest_amount: String,
+    #[serde(rename = "gasCostUSD")]
+    gas_cost_usd: Option<String>,
+    #[serde(rename = "bestRoute")]
+    best_route: Option<Vec<BestRoute>>,
 }
 
 #[derive(Deserialize)]
-struct RouteSummary {
-    #[serde(rename = "amountOut")]
-    amount_out: String,
-    #[serde(rename = "gasUsd")]
-    gas_usd: Option<String>,
-    route: Option<Vec<Vec<RouteHop>>>,
+struct BestRoute {
+    swaps: Option<Vec<Swap>>,
 }
 
 #[derive(Deserialize)]
-struct RouteHop {
+struct Swap {
+    #[serde(rename = "swapExchanges")]
+    swap_exchanges: Option<Vec<SwapExchange>>,
+}
+
+#[derive(Deserialize)]
+struct SwapExchange {
     exchange: Option<String>,
 }
 
@@ -83,7 +95,15 @@ fn now_unix() -> u64 {
         .unwrap_or(0)
 }
 
-// ---- 取得層：KyberSwap に「交換したらいくら？」と聞く（発注はしない）----
+fn decimals_of(token: &str) -> &'static str {
+    if token == ETH_NATIVE {
+        "18"
+    } else {
+        "6" // USDC
+    }
+}
+
+// ---- 取得層：Paraswap に「交換したらいくら？」と聞く（発注はしない）----
 async fn fetch_quote(
     client: &reqwest::Client,
     chain: &Chain,
@@ -91,15 +111,19 @@ async fn fetch_quote(
     token_out: &str,
     amount_in: u128,
 ) -> Result<QuoteResult, String> {
-    let url = format!("{}/{}/api/v1/routes", API_BASE, chain.name);
+    let url = format!("{}/prices/", API_BASE);
     let amount_s = amount_in.to_string();
+    let network_s = chain.network.to_string();
     let resp = client
         .get(&url)
-        .header("x-client-id", "bot-fleet")
         .query(&[
-            ("tokenIn", token_in),
-            ("tokenOut", token_out),
-            ("amountIn", amount_s.as_str()),
+            ("srcToken", token_in),
+            ("destToken", token_out),
+            ("amount", amount_s.as_str()),
+            ("srcDecimals", decimals_of(token_in)),
+            ("destDecimals", decimals_of(token_out)),
+            ("side", "SELL"),
+            ("network", network_s.as_str()),
         ])
         .send()
         .await
@@ -116,36 +140,38 @@ async fn fetch_quote(
     }
     let parsed: ApiResponse = serde_json::from_str(&body)
         .map_err(|e| format!("JSONの解釈に失敗: {} / {}", e, head))?;
-    let summary = parsed
-        .data
-        .map(|d| d.route_summary)
-        .ok_or_else(|| format!("data が無い: {}", head))?;
-    let out: u128 = summary
-        .amount_out
+    let route = parsed
+        .price_route
+        .ok_or_else(|| format!("priceRoute が無い: {}", head))?;
+    let out: u128 = route
+        .dest_amount
         .parse()
-        .map_err(|_| format!("amountOut が数値でない: {}", head))?;
+        .map_err(|_| format!("destAmount が数値でない: {}", head))?;
     if out == 0 {
-        return Err(format!("amountOut が0: {}", head));
+        return Err(format!("destAmount が0: {}", head));
     }
-    let gas_usd = summary.gas_usd.and_then(|s| s.parse::<f64>().ok());
-    let route = summary
-        .route
+    let gas_usd = route.gas_cost_usd.and_then(|s| s.parse::<f64>().ok());
+    let exchanges = route
+        .best_route
         .unwrap_or_default()
         .iter()
+        .filter_map(|b| b.swaps.as_ref())
         .flatten()
-        .filter_map(|h| h.exchange.clone())
+        .filter_map(|s| s.swap_exchanges.as_ref())
+        .flatten()
+        .filter_map(|e| e.exchange.clone())
         .collect::<Vec<_>>()
         .join(">");
     Ok(QuoteResult {
         out_raw: out,
         gas_usd,
-        route,
+        route: exchanges,
     })
 }
 
 // 1チェーン分の測定結果
 struct ChainResult {
-    price_usd: f64,          // 実効価格（USDC / ETH）
+    price_usd: f64, // 実効価格（USDC / ETH）
     roundtrip_loss_pct: Option<f64>,
     route: String,
     gas_usd: Option<f64>,
@@ -153,14 +179,7 @@ struct ChainResult {
 
 // 売り quote → その out で買い戻し quote。売りが失敗したら None。
 async fn measure_chain(client: &reqwest::Client, chain: &Chain) -> Option<ChainResult> {
-    let sell = match fetch_quote(
-        client,
-        chain,
-        ETH_NATIVE,
-        chain.usdc,
-        AMOUNT_ETH_WEI as u128,
-    )
-    .await
+    let sell = match fetch_quote(client, chain, ETH_NATIVE, chain.usdc, AMOUNT_ETH_WEI as u128).await
     {
         Ok(v) => v,
         Err(e) => {
