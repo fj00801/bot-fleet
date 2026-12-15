@@ -3,7 +3,7 @@ name: exp-005 venue roundtrip
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "12,27,42,57 * * * *"
+    - cron: "47 * * * *"
 
 permissions:
   contents: write
@@ -16,12 +16,14 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: experiments/005-venue-roundtrip
-      - name: Run one round
+      - name: Run rounds
         working-directory: experiments/005-venue-roundtrip
         env:
           ROUNDS: "6"
@@ -36,6 +38,18 @@ jobs:
             echo "no changes"
           else
             git commit -m "data: exp-005 $(date -u +%FT%TZ)"
-            git pull --rebase origin main
-            git push
+            pushed=0
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push; then
+                pushed=1
+                break
+              fi
+              echo "push retry $i"
+              git rebase --abort 2>/dev/null || true
+              sleep 10
+            done
+            if [ "$pushed" != "1" ]; then
+              echo "::error::push failed after 3 retries"
+              exit 1
+            fi
           fi
