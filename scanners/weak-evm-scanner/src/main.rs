@@ -204,6 +204,7 @@ async fn get_json<T: for<'de> Deserialize<'de>>(
     let resp = client
         .get(url)
         .header("Accept", "application/json")
+        .header("User-Agent", "weak-evm-scanner/0.1 (bot-fleet, dry-run)")
         .send()
         .await
         .map_err(|e| format!("HTTP取得に失敗: {}", e))?;
@@ -217,6 +218,31 @@ async fn get_json<T: for<'de> Deserialize<'de>>(
         return Err(format!("HTTP {}: {}", status.as_u16(), head));
     }
     serde_json::from_str(&body).map_err(|e| format!("JSONの解釈に失敗: {}", e))
+}
+
+// 一時的な失敗（429 レート制限・5xx・接続エラー）は間隔を空けて再試行する。
+// 2026-12-15 初回実行で 15チェーン中9件がプール0件になった対策
+// （network id とエンドポイントは curl 実測で全件正常。間欠的な取得失敗だった）。
+async fn get_json_retry<T: for<'de> Deserialize<'de>>(
+    client: &reqwest::Client,
+    url: &str,
+    label: &str,
+) -> Result<T, String> {
+    let mut last_err = String::new();
+    for (attempt, wait_secs) in [0u64, 5, 15, 30].iter().enumerate() {
+        if *wait_secs > 0 {
+            eprintln!(
+                "{} 取得失敗（{}回目）: {} — {}秒待って再試行",
+                label, attempt, last_err, wait_secs
+            );
+            tokio::time::sleep(Duration::from_secs(*wait_secs)).await;
+        }
+        match get_json(client, url).await {
+            Ok(v) => return Ok(v),
+            Err(e) => last_err = e,
+        }
+    }
+    Err(format!("再試行4回とも失敗: {}", last_err))
 }
 
 fn to_candidate(chain: &ChainTarget, pool: &Pool) -> Option<Candidate> {
@@ -303,7 +329,7 @@ async fn main() {
     let mut gt_by_norm: HashMap<String, String> = HashMap::new();
     for page in 1..=3 {
         let url = format!("{}/networks?page={}", GT_BASE, page);
-        match get_json::<GtNetworks>(&client, &url).await {
+        match get_json_retry::<GtNetworks>(&client, &url, &format!("networks page{}", page)).await {
             Ok(nets) => {
                 for n in nets.data {
                     gt_by_norm.insert(normalize(&n.attributes.name), n.id);
@@ -336,10 +362,12 @@ async fn main() {
     // 3) 各チェーンのプールを取得して候補を集める
     let mut cands: Vec<Candidate> = Vec::new();
     let mut chain_stats: Vec<ChainStats> = Vec::new();
-    let mut scanned: Vec<(String, f64, usize, usize)> = Vec::new(); // 名前, TVL, プール数, 通過数
+    // 名前, TVL, プール数, 通過数, 取得エラー（あれば。0件と失敗を区別する）
+    let mut scanned: Vec<(String, f64, usize, usize, Option<String>)> = Vec::new();
     for chain in targets.iter().take(max_chains) {
         let url = format!("{}/networks/{}/pools?page=1", GT_BASE, chain.gt_id);
-        match get_json::<GtPools>(&client, &url).await {
+        let label = format!("{} ({}) プール", chain.name, chain.gt_id);
+        match get_json_retry::<GtPools>(&client, &url, &label).await {
             Ok(pools) => {
                 let total = pools.data.len();
                 let mut mine: Vec<Candidate> = pools
@@ -347,12 +375,12 @@ async fn main() {
                     .iter()
                     .filter_map(|p| to_candidate(chain, p))
                     .collect();
-                scanned.push((chain.name.clone(), chain.tvl_usd, total, mine.len()));
+                scanned.push((chain.name.clone(), chain.tvl_usd, total, mine.len(), None));
                 cands.append(&mut mine);
             }
             Err(e) => {
-                eprintln!("{} ({}) プール取得失敗: {}", chain.name, chain.gt_id, e);
-                scanned.push((chain.name.clone(), chain.tvl_usd, 0, 0));
+                eprintln!("{} 取得失敗: {}", label, e);
+                scanned.push((chain.name.clone(), chain.tvl_usd, 0, 0, Some(e)));
             }
         }
         // DefiLlama: TVL急変（1日/7日）と DEX出来高/TVL比
@@ -442,15 +470,28 @@ async fn main() {
     ));
     out.push_str("注意: ダイジェストは「見る価値」まで。素性チェックなしに実験化しない。\n\n");
 
-    out.push_str("## 巡回チェーン\n\n");
-    out.push_str("| チェーン | TVL $M | プール数 | フィルター通過 |\n|---|---|---|---|\n");
-    for (name, tvl, total, passed) in &scanned {
+    let failed: Vec<&str> = scanned
+        .iter()
+        .filter(|s| s.4.is_some())
+        .map(|s| s.0.as_str())
+        .collect();
+    if !failed.is_empty() {
         out.push_str(&format!(
-            "| {} | {:.2} | {} | {} |\n",
+            "⚠️ プール取得に失敗したチェーン {}件: {}（再試行4回とも失敗。ランキングは取得できた範囲のみ）\n\n",
+            failed.len(),
+            failed.join(", ")
+        ));
+    }
+    out.push_str("## 巡回チェーン\n\n");
+    out.push_str("| チェーン | TVL $M | プール数 | フィルター通過 | 取得エラー |\n|---|---|---|---|---|\n");
+    for (name, tvl, total, passed, err) in &scanned {
+        out.push_str(&format!(
+            "| {} | {:.2} | {} | {} | {} |\n",
             name,
             tvl / 1_000_000.0,
             total,
-            passed
+            passed,
+            err.as_deref().unwrap_or("")
         ));
     }
     if !unmatched.is_empty() {
