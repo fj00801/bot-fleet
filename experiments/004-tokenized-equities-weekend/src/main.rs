@@ -15,7 +15,8 @@ const NVDAX_MINT: &str = "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"; // xStoc
 const NVDA_BP_MINT: &str = "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv"; // Backpack, 6桁
 const CSV_HEADER: &str = "timestamp,nvdax_sell_usd,nvdax_buy_usd,nvdax_route,\
 bp_sell_usd,bp_buy_usd,bp_route,issuer_gap_pct,friday_close_usd,\
-nvdax_vs_close_pct,bp_vs_close_pct,error";
+nvdax_vs_close_pct,bp_vs_close_pct,nvdax_spread_pct,bp_spread_pct,\
+nvdax_rt65_net_pct,bp_rt65_net_pct,error";
 
 fn env_u64(key: &str, default: u64) -> u64 {
     std::env::var(key).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
@@ -81,14 +82,19 @@ async fn fetch_leg(client: &reqwest::Client, input: &str, output: &str, amount: 
 }
 
 // 1株分の実効価格: sell = 1株→USDC、buy = 100 USDC→株 から逆算
-async fn prices(client: &reqwest::Client, mint: &str, decimals: u32) -> Result<(f64, f64, String), String> {
+// あわせて $65（約1万円）往復 net: 65 USDC→株→USDC の quote 連鎖で戻り率を測る
+// （panel 2026-12-16 の設計補強。mid 乖離が大きくても往復で消えるかを同時に記録する）
+async fn prices(client: &reqwest::Client, mint: &str, decimals: u32) -> Result<(f64, f64, String, f64), String> {
     let one_share = 10u64.pow(decimals);
     let sell = fetch_leg(client, mint, USDC_MINT, one_share).await?;
     let sell_usd = sell.out_raw as f64 / 1_000_000.0;
     let buy = fetch_leg(client, USDC_MINT, mint, 100_000_000).await?; // 100 USDC
     let shares = buy.out_raw as f64 / one_share as f64;
     let buy_usd = if shares > 0.0 { 100.0 / shares } else { f64::NAN };
-    Ok((sell_usd, buy_usd, sell.route))
+    let rt_buy = fetch_leg(client, USDC_MINT, mint, 65_000_000).await?; // 65 USDC
+    let rt_sell = fetch_leg(client, mint, USDC_MINT, rt_buy.out_raw).await?;
+    let rt65_net_pct = (rt_sell.out_raw as f64 / 1_000_000.0 - 65.0) / 65.0 * 100.0;
+    Ok((sell_usd, buy_usd, sell.route, rt65_net_pct))
 }
 
 #[tokio::main]
@@ -116,8 +122,10 @@ async fn main() {
         let x = prices(&client, NVDAX_MINT, 8).await;
         let b = prices(&client, NVDA_BP_MINT, 6).await;
         let (row, msg) = match (x, b) {
-            (Ok((xs, xb, xr)), Ok((bs, bb, br))) => {
+            (Ok((xs, xb, xr, xrt)), Ok((bs, bb, br, brt))) => {
                 let gap = (xs - bs) / bs * 100.0;
+                let x_spread = (xb - xs) / xs * 100.0;
+                let b_spread = (bb - bs) / bs * 100.0;
                 let (c, xc, bc) = match close {
                     Some(c) => (
                         format!("{:.4}", c),
@@ -128,14 +136,17 @@ async fn main() {
                 };
                 (
                     format!(
-                        "{},{:.4},{:.4},{},{:.4},{:.4},{},{:.4},{},{},{},",
-                        ts, xs, xb, xr, bs, bb, br, gap, c, xc, bc
+                        "{},{:.4},{:.4},{},{:.4},{:.4},{},{:.4},{},{},{},{:.4},{:.4},{:.4},{:.4},",
+                        ts, xs, xb, xr, bs, bb, br, gap, c, xc, bc, x_spread, b_spread, xrt, brt
                     ),
-                    format!("NVDAx ${:.2} / BP ${:.2} / 発行者間差 {:+.3}%", xs, bs, gap),
+                    format!(
+                        "NVDAx ${:.2} (rt65 {:+.3}%) / BP ${:.2} (rt65 {:+.3}%) / 発行者間差 {:+.3}%",
+                        xs, xrt, bs, brt, gap
+                    ),
                 )
             }
             (Err(e), _) | (_, Err(e)) => (
-                format!("{},{},{},{},{},{},{},{},{},{},{},{}", ts, "", "", "", "", "", "", "", "", "", "", e.replace(',', ";")),
+                format!("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", ts, "", "", "", "", "", "", "", "", "", "", "", "", "", "", e.replace(',', ";")),
                 format!("エラー: {}", e),
             ),
         };
