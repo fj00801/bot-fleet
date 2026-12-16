@@ -9,3 +9,45 @@ GeckoTerminal 無料 API で solana / base / arbitrum の新規プールを1日1
 - 注意：新規プールは詐欺・rug の巣でもある。ダイジェストは「見る価値」までで、素性チェックなしに実験化しない
 - 実行：`cargo run`（DIGEST_DATE=YYYY-MM-DD で日付指定可）。Actions では1日1回
 - 読み取り専用・dry-run。鍵・ウォレット・発注コードなし
+
+## 第0関門：素性フィルター（2026-12-16 panel 改善提案）
+
+SUPERIOR / DELA のような素性不良候補を人手チェック前に機械的に足切りするため、
+回転率上位10件/ネットワークについて GoPlus Security API（鍵なし）で検査トークン
+（通常 base、base がメジャー銘柄なら quote）の素性を自動付記する。
+
+付記項目：
+
+- EVM（base / arbitrum）：LPロック率・EOA未ロック保有率 / contract検証（is_open_source）/
+  honeypot・全量売却不可・売却税 / 上位10 EOA保有率（コントラクト・タグ付き・バーン先を除く）
+- Solana：LPバーン率（dex の burn_percent 最大値）/ mint・freeze権限 / 譲渡不可 / 上位10保有率（生値）
+
+除外（「除外（参考ログのみ）」に分類）条件：
+
+| 条件 | 閾値 |
+|---|---|
+| honeypot 判定 | あり |
+| 全量売却不可（cannot_sell_all）/ 譲渡不可（non_transferable） | あり |
+| 売却税 | 50%以上（実質売却不可） |
+| LPロック率 | 10%未満 かつ EOA未ロック保有10%以上（流動性引出可能） |
+| 上位10 EOA保有率 | 50%超（EVMのみ。Solana はプール口座を判別できないため警告止まり） |
+
+警告（候補には残す）：LPロック率50%未満 / contract未検証 / 売却税10%超 /
+上位10保有30%超 / Solana の mint・freeze権限・LPバーン率低下など。
+
+設計上の注意：
+
+- UniV3 の LP NFT をコントラクトが保有するケースは GoPlus 上 `is_locked=0` で出るため、
+  「ロック率が低い」だけでは除外せず、EOA が未ロックで握っているかで分ける
+  （SUPERIOR 型＝creator EOA が LP 99.9% 保有は除外、コントラクト保有は警告）
+- GoPlus のフィールドは欠けることがある（`is_honeypot` なし、`sell_tax: ""`、
+  `lp_holders` なし等）。欠落・取得失敗は ⚠️不明 / ⚠️取得失敗 と明示し、
+  空欄で「問題なし」に見せない。取得は最大3回再試行する
+- GoPlus の percent は割合（0〜1）と %表記が混在するため正規化している
+- 一括クエリは鍵なしでは1件しか返らない（実測）ため候補ごとに1リクエスト
+- テストケース：SUPERIOR（LP 0%ロック・creator 99.9%・未検証）と
+  DELA（1ウォレットで流動性100%引出可能・上位5で90%保有）は除外条件に該当する想定。
+  実測例では Arbitrum 新規の ULYS（LP 99.999% EOA未ロック・上位EOA 86%）が除外、
+  UPDOGE（honeypot判定）が除外になることを確認済み（2026-12-16）
+- 閾値は初期値。panel が「素性不良で見送り」と判定した特徴量はここへ書き戻して育てる
+  （Negative Filter の自動更新、panel 改善提案）
