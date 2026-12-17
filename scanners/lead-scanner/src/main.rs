@@ -36,6 +36,7 @@ const TOP10_EOA_EXCLUDE_PCT: f64 = 50.0; // 上位10 EOA保有率（LPプール�
 const TOP10_EOA_WARN_PCT: f64 = 30.0;
 const SELL_TAX_EXCLUDE_PCT: f64 = 50.0; // 売却税がこれ以上は実質売却不可として除外
 const SELL_TAX_WARN_PCT: f64 = 10.0;
+const UNKNOWN_EXCLUDE_N: usize = 3; // ⚠️不明項目がこれ以上重なったら参考ログへ（2026-12-17）
 
 #[derive(Deserialize)]
 struct ApiResponse {
@@ -498,14 +499,18 @@ async fn fetch_security_once(
     })
 }
 
-// 第0関門の判定。除外は「強制全損に直結する素性」だけに絞り、それ以外は警告付きで残す。
+// 第0関門の判定。除外は「強制全損に直結する素性」に加え、
+// ⚠️不明項目が3つ以上重なったもの（素性が分からなすぎる）も参考ログへ落とす。
+// それ以外は警告付きで残す。不明項目は理由文に列挙する。
 fn evaluate(network: &str, sec: &Security) -> Verdict {
     let mut reasons = Vec::new();
     let mut warnings = Vec::new();
+    let mut unknowns: Vec<&str> = Vec::new();
     if let Some(e) = &sec.fetch_error {
-        warnings.push(format!("⚠️素性取得失敗（{}）", e));
+        // 取得失敗は全項目不明と同じ扱い。参考ログには残るので後から拾い直せる。
+        reasons.push(format!("⚠️素性取得失敗（全項目不明: {}）", e));
         return Verdict {
-            excluded: false,
+            excluded: true,
             reasons,
             warnings,
         };
@@ -516,7 +521,8 @@ fn evaluate(network: &str, sec: &Security) -> Verdict {
         Some(false) => {}
         None => {
             if network != "solana" {
-                warnings.push("⚠️honeypot判定なし".to_string())
+                warnings.push("⚠️honeypot判定なし".to_string());
+                unknowns.push("honeypot判定")
             }
         }
     }
@@ -534,7 +540,8 @@ fn evaluate(network: &str, sec: &Security) -> Verdict {
         Some(_) => {}
         None => {
             if network != "solana" {
-                warnings.push("⚠️売却税不明".to_string())
+                warnings.push("⚠️売却税不明".to_string());
+                unknowns.push("売却税")
             }
         }
     }
@@ -545,13 +552,22 @@ fn evaluate(network: &str, sec: &Security) -> Verdict {
                 warnings.push(format!("LPバーン率{:.1}%と低い", b))
             }
             Some(_) => {}
-            None => warnings.push("⚠️LPバーン率不明".to_string()),
+            None => {
+                warnings.push("⚠️LPバーン率不明".to_string());
+                unknowns.push("LPバーン率");
+            }
         }
         if sec.mintable == Some(true) {
             warnings.push("mint権限あり".to_string());
+        } else if sec.mintable.is_none() {
+            warnings.push("⚠️mint権限不明".to_string());
+            unknowns.push("mint権限");
         }
         if sec.freezable == Some(true) {
             warnings.push("freeze権限あり".to_string());
+        } else if sec.freezable.is_none() {
+            warnings.push("⚠️freeze権限不明".to_string());
+            unknowns.push("freeze権限");
         }
     } else {
         match (sec.lp_lock_pct, sec.lp_eoa_unlocked_pct) {
@@ -567,13 +583,19 @@ fn evaluate(network: &str, sec: &Security) -> Verdict {
                 warnings.push(format!("LPロック{:.1}%と低い", lock))
             }
             (Some(_), _) => {}
-            (None, _) => warnings.push("⚠️LPロック情報なし".to_string()),
+            (None, _) => {
+                warnings.push("⚠️LPロック情報なし".to_string());
+                unknowns.push("LPロック");
+            }
         }
         // contract検証
         match sec.contract_verified {
             Some(true) => {}
             Some(false) => warnings.push("contract未検証".to_string()),
-            None => warnings.push("⚠️contract検証不明".to_string()),
+            None => {
+                warnings.push("⚠️contract検証不明".to_string());
+                unknowns.push("contract検証");
+            }
         }
     }
     // 上位10保有率
@@ -590,7 +612,18 @@ fn evaluate(network: &str, sec: &Security) -> Verdict {
             warnings.push(format!("上位10保有{:.1}%", t))
         }
         Some(_) => {}
-        None => warnings.push("⚠️保有分布不明".to_string()),
+        None => {
+            warnings.push("⚠️保有分布不明".to_string());
+            unknowns.push("保有分布");
+        }
+    }
+    // ⚠️不明の重なり（2026-12-17、Christmas型の穴ふさぎ）
+    if unknowns.len() >= UNKNOWN_EXCLUDE_N {
+        reasons.push(format!(
+            "⚠️不明項目{}件（{}）",
+            unknowns.len(),
+            unknowns.join(" / ")
+        ));
     }
     Verdict {
         excluded: !reasons.is_empty(),
@@ -662,9 +695,10 @@ async fn main() {
         SECURITY_CHECK_N, TOP_N
     ));
     out.push_str(&format!(
-        "第0関門（GoPlus素性フィルター）: honeypot / 全量売却不可 / 売却税{}%以上 / LPロック{}%未満かつEOA未ロック保有{}%以上 / 上位10 EOA保有{}%超 は「除外（参考ログのみ）」。⚠️は取得失敗・情報なしで「問題なし」ではない。\n",
+        "第0関門（GoPlus素性フィルター）: honeypot / 全量売却不可 / 売却税{}%以上 / LPロック{}%未満かつEOA未ロック保有{}%以上 / 上位10 EOA保有{}%超 / ⚠️不明項目{}件以上 は「除外（参考ログのみ）」。⚠️は取得失敗・情報なしで「問題なし」ではない。\n",
         SELL_TAX_EXCLUDE_PCT as u64, LP_LOCK_EXCLUDE_PCT as u64,
-        LP_EOA_UNLOCKED_EXCLUDE_PCT as u64, TOP10_EOA_EXCLUDE_PCT as u64
+        LP_EOA_UNLOCKED_EXCLUDE_PCT as u64, TOP10_EOA_EXCLUDE_PCT as u64,
+        UNKNOWN_EXCLUDE_N
     ));
     out.push_str("注意: 新規プールは詐欺・rug の巣でもある。候補は「見る価値」までで、素性チェックなしに実験化しない。\n\n");
 
@@ -852,9 +886,43 @@ mod tests {
 
     #[test]
     fn missing_fields_warn_not_pass_silently() {
+        // 全項目欠落は不明5件で除外（参考ログ）。警告も明示される
         let v = evm(r#"{}"#);
-        assert!(!v.excluded);
+        assert!(v.excluded, "reasons: {:?}", v.reasons);
         assert!(v.warnings.iter().any(|w| w.contains("⚠️")), "{:?}", v.warnings);
+    }
+
+    #[test]
+    fn christmas_like_three_unknowns_is_excluded() {
+        // 2026-12-17 base Christmas型: contract検証済・honeypotなしでも
+        // 売却税・LPロック・保有分布の3つが不明なら参考ログへ
+        let v = evm(r#"{"is_open_source": "1", "is_honeypot": "0", "sell_tax": ""}"#);
+        assert!(v.excluded, "reasons: {:?}", v.reasons);
+        let r = v.reasons.join(" ");
+        assert!(r.contains("不明項目3件"), "{}", r);
+        for item in ["売却税", "LPロック", "保有分布"] {
+            assert!(r.contains(item), "{} missing in {}", item, r);
+        }
+    }
+
+    #[test]
+    fn gib_like_warning_only_stays_candidate() {
+        // 2026-12-17 solana GIB型: LPバーン率不明（1件）＋上位10保有100%警告でも候補に残る
+        let v: Value = serde_json::from_str(
+            r#"{
+                "mintable": {"status": "0"}, "freezable": {"status": "0"},
+                "non_transferable": 0,
+                "holders": [{"address": "pool", "percent": "1.0"}]
+            }"#,
+        )
+        .unwrap();
+        let verdict = evaluate("solana", &parse_solana_security(&v));
+        assert!(!verdict.excluded, "reasons: {:?}", verdict.reasons);
+        assert!(
+            verdict.warnings.iter().any(|w| w.contains("上位10保有")),
+            "{:?}",
+            verdict.warnings
+        );
     }
 
     #[test]
