@@ -406,19 +406,30 @@ async fn main() {
         for t in &TARGETS {
             match measure(&client, t, &refs).await {
                 Ok(m) => {
-                    // 候補（net +0.30% 以上）は10秒後に再測して持続を見る
+                    // 候補（net +0.30% 以上）は10秒後に再測して持続を見る。
+                    // 再測失敗は握りつぶさず error 列に残す（空欄＝持続なしと
+                    // 誤読しないため。2026-12-16 の候補1回がこれで判定不能だった）
                     let mut persist = None;
+                    let mut persist_err = String::new();
                     if m.net_pct >= CANDIDATE_NET_PCT {
                         candidates += 1;
                         tokio::time::sleep(Duration::from_secs(10)).await;
-                        if let Ok(refs2) = fetch_ref_prices(&client).await {
-                            if let Ok(m2) = measure(&client, t, &refs2).await {
-                                persist = Some(m2.net_pct);
+                        match fetch_ref_prices(&client).await {
+                            Ok(refs2) => match measure(&client, t, &refs2).await {
+                                Ok(m2) => persist = Some(m2.net_pct),
+                                Err(e) => {
+                                    persist_err =
+                                        format!("persist_10s失敗: {}", e.replace(',', ";"))
+                                }
+                            },
+                            Err(e) => {
+                                persist_err =
+                                    format!("persist_10s失敗: {}", e.replace(',', ";"))
                             }
                         }
                     }
                     let row = format!(
-                        "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},",
+                        "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
                         ts,
                         t.chain,
                         t.name,
@@ -438,6 +449,7 @@ async fn main() {
                         cell(Some(m.reserve_usd), 2),
                         cell(m.volume_h24_usd, 2),
                         cell(persist, 4),
+                        persist_err,
                     );
                     let _ = writeln!(file, "{}", row);
                     println!(
