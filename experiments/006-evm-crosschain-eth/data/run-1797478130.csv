@@ -1,0 +1,7 @@
+timestamp,base_price_usd,base_roundtrip_loss_pct,base_route,base_gas_usd,arb_price_usd,arb_roundtrip_loss_pct,arb_route,arb_gas_usd,gap_pct,higher_chain
+1797478130,1392.7170,0.0061,pancakeswapv3,0.001847,1392.5857,0.0078,nightly,0.009731,0.0094,base
+1797478251,1393.9201,-0.0015,kipseli,0.007021,1393.7054,-0.0021,nightly,0.009858,0.0154,base
+1797478371,1392.6062,0.0053,aerodromeslipstream>uniswapv3,0.003304,1392.6758,0.0071,uniswapv3>uniswapv3,0.008023,0.0050,arbitrum
+1797478491,1393.9040,0.0028,kipseli,0.007019,1393.7454,-0.0089,nightly,0.009744,0.0114,base
+1797478611,1392.3322,0.0123,pancakeswapv3,0.001849,1392.4148,0.0138,pancakeswapv3>metric-v1,0.011772,0.0059,arbitrum
+1797478732,1393.7070,0.0031,fluxpool,0.003903,1393.3655,0.0426,nightly,0.009747,0.0245,base
