@@ -1,0 +1,4 @@
+timestamp,bitbank_bid,bitbank_ask,gmo_bid,gmo_ask,direction,gross_gap_pct_10k,net_gap_pct_10k,net_jpy_10k,net_gap_pct_100k,persist_2s_net_pct,persist_10s_net_pct,error
+1797414628,7114434,7114435,7103797,7105231,buy_gmo_sell_bitbank,0.0957,-0.0544,-5.44,-0.0567,,,
+1797414633,7111848,7111849,7104820,7105228,buy_gmo_sell_bitbank,0.0932,-0.0569,-5.69,-0.0663,,,
+1797414638,7111048,7111515,7104860,7105208,buy_gmo_sell_bitbank,0.0821,-0.0679,-6.79,-0.0688,,,
