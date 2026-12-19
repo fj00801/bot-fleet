@@ -49,3 +49,30 @@ idea-panel 判定（2026-12-16、新ネタA）で判定キュー枠2として実
 ## 結果
 
 （未実施。2026-12-16 実装）
+
+## panel 結論（2026-12-19 土曜バッチ）— funding 分離
+
+- 経緯: 取れる方向（short_perp_long_spot）で XTEN が2銘柄目として出現し、
+  「PURR 以外の2銘柄目がなければ即終了」（2026-12-18 panel）は回避。
+  ただし XTEN の持続は 01:46–02:16 の30分ちょうど境界で、net_est は
+  +0.53〜+1.84%（funding 込みの楽観上限）だった。
+- 問題: 旧 `net_est_pct = |basis| + funding 8時間分 − 往復コスト前提` は
+  funding で膨らむため、価格乖離自体が取れるのか判別できない。
+- 修正（本変更）: 列を分離した。
+  - `price_spread_net_pct` = |basis_pct| − 往復コスト前提（**funding 除外**）
+  - `funding_est_pct` = 方向に合った funding 8時間分
+    （既存 `funding_8h_pct` は生の funding×8 で符号そのまま。別物）
+  - `net_est_pct` = 上記2列の和。比較用の楽観上限として残す
+  - `above_threshold` は **price_spread_net_pct 基準**に切り替え。
+    上位10件の記録順も price_spread_net_pct 順に変更
+- 合格条件（厳格化）: **funding 除外 net ≥ +0.40%・30分持続・週2銘柄**、
+  かつ **short_perp_long_spot 限定**（long_perp_short_spot は現物ショートが
+  要るため above_threshold に数えない。記録自体は継続）。
+  旧条件（net_est +0.50%・週3銘柄）は廃止。`THRESHOLD_PCT` の既定値も
+  0.50 → 0.40 に変更し、意味は funding 除外 net への閾値になった。
+- 終了条件: **72時間で再現がなければ終了**（funding 除外 net ≥ +0.40% の
+  30分持続が72時間で0件なら Fail Fast）。旧「72時間 net +0.50% 超0件で終了」
+  を上記基準に読み替える。
+- 留保: XTEN の境界30分は旧基準（funding 込み）での観測であり、新基準で
+  合格していたかは未確認。再測定で判定する。コスト前提 0.54% は従来どおり
+  前提値で、現物側の実価格・スリッページは未測。

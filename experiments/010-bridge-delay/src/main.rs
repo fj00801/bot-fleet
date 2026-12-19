@@ -7,6 +7,12 @@
 // 教訓（2026-12-16 判定）: 合格の形は quote 差ではなく手数料後往復 net で書く。
 // 合格の形: roundtrip net +0.30%以上が3分持続するエピソードが週3回以上。
 // 読み取り専用・dry-run。鍵・ウォレット・発注コードなし（見積もり取得のみ）。
+// 2026-12-19 panel 結論: 初夜 Relay 12経路中7経路が全ラウンド429・
+// エラー率29.2%（Across は正常、往復net最大 −0.052%・候補0件）。
+// 全429経路は初夜CSVが手元になく特定できないため、経路別サーキット
+// ブレーカー（連続429で一時停止→定期プローブ）＋Relay 呼び出し間隔延長で
+// 実APIエラー率5%未満を目指す。停止中の行は error 列に skipped と明記し、
+// 「取得失敗」と「意図的停止」を集計で区別できるようにする。
 // 使い方: cargo run --release（ROUNDS / INTERVAL_SEC は環境変数で変更可。
 //         既定 20160回 × 60秒 = 14日分。動作確認は ROUNDS=2 INTERVAL_SEC=5）
 use serde_json::Value;
@@ -25,7 +31,12 @@ const PERSIST_SEC: u64 = 180; // 合格の形: 3分持続
                               // Across は起点 tx ガスを見積もりに含めない（relayGasFee は着金額から控除済み）。
                               // 起点ガスは L2 の通常値として仮定し、環境変数で上書き可（DESIGN の留保参照）。
 const DEFAULT_ORIGIN_GAS_USD: f64 = 0.01;
-// Relay quote は user アドレス必須だが見積もりのみで署名・残高は不要（実測確認済み）
+// Relay 対策（2026-12-19 panel）: 呼び出し前間隔と経路別サーキットブレーカー。
+// env で上書き可: RELAY_INTERVAL_MS / RELAY_429_TRIP / RELAY_COOLDOWN_ROUNDS
+const DEFAULT_RELAY_INTERVAL_MS: u64 = 1500; // 旧: 全provider共通300ms
+const DEFAULT_RELAY_429_TRIP: u64 = 3; // 連続429この回数で経路を一時停止
+const DEFAULT_RELAY_COOLDOWN_ROUNDS: u64 = 30; // 停止ラウンド数（約30分）後に1回プローブ
+                                               // Relay quote は user アドレス必須だが見積もりのみで署名・残高は不要（実測確認済み）
 const DUMMY_USER: &str = "0x0000000000000000000000000000000000000001";
 
 const CSV_HEADER: &str = "timestamp,provider,from_chain,to_chain,amount_in_usd,\
@@ -103,6 +114,40 @@ fn is_qualified(net_pct: f64, threshold: f64, since: Option<u64>, now: u64) -> b
         && since
             .map(|s| now.saturating_sub(s) >= PERSIST_SEC)
             .unwrap_or(false)
+}
+
+/// 経路別サーキットブレーカー（Relay 429 対策）。
+/// 連続429が trip 回に達した経路は cooldown ラウンド停止し、その後
+/// 1回だけプローブする。プローブ成功で通常復帰、再び429なら再停止。
+/// 全429経路を叩き続けず、正常経路（Across 含む）の測定は止めないための仕組み。
+#[derive(Default)]
+struct RouteCircuit {
+    consecutive_429: u64,
+    skip_until_round: u64, // このラウンド未満はスキップ（0 = 停止なし）
+}
+
+impl RouteCircuit {
+    fn should_skip(&self, round: u64) -> bool {
+        round < self.skip_until_round
+    }
+    /// 結果を記録する。is_429 のときだけ連続カウントを進める。
+    fn record(&mut self, round: u64, is_429: bool, trip: u64, cooldown_rounds: u64) {
+        if is_429 {
+            self.consecutive_429 += 1;
+            if self.consecutive_429 >= trip {
+                self.skip_until_round = round + cooldown_rounds;
+                // プローブで再び429なら即再停止できるよう、カウントは trip-1 に戻す
+                self.consecutive_429 = trip.saturating_sub(1);
+            }
+        } else {
+            self.consecutive_429 = 0;
+            self.skip_until_round = 0;
+        }
+    }
+}
+
+fn is_http_429(err: &str) -> bool {
+    err.contains("429")
 }
 
 struct Quote {
@@ -226,6 +271,9 @@ async fn main() {
     let threshold = env_f64("THRESHOLD_PCT", DEFAULT_THRESHOLD_PCT);
     let candidate = env_f64("CANDIDATE_PCT", DEFAULT_CANDIDATE_PCT);
     let origin_gas = env_f64("ORIGIN_GAS_USD", DEFAULT_ORIGIN_GAS_USD);
+    let relay_interval_ms = env_u64("RELAY_INTERVAL_MS", DEFAULT_RELAY_INTERVAL_MS);
+    let relay_429_trip = env_u64("RELAY_429_TRIP", DEFAULT_RELAY_429_TRIP).max(1);
+    let relay_cooldown = env_u64("RELAY_COOLDOWN_ROUNDS", DEFAULT_RELAY_COOLDOWN_ROUNDS);
 
     let _ = fs::create_dir_all("data");
     let path = format!("data/run-{}.csv", now_unix());
@@ -237,7 +285,9 @@ async fn main() {
     let _ = writeln!(file, "{CSV_HEADER}");
     println!(
         "exp-010 bridge-delay: rounds={rounds} interval={interval_sec}s \
-         threshold={threshold}% candidate={candidate}% trade=${TRADE_USD} -> {path}"
+         threshold={threshold}% candidate={candidate}% trade=${TRADE_USD} \
+         relay_interval={relay_interval_ms}ms relay_429_trip={relay_429_trip} \
+         relay_cooldown={relay_cooldown}rounds -> {path}"
     );
 
     let client = reqwest::Client::builder()
@@ -248,6 +298,8 @@ async fn main() {
 
     // 持続追跡: "provider:from->to" -> 往復 net が閾値超えを続けている開始時刻
     let mut above_since: HashMap<String, u64> = HashMap::new();
+    // Relay 経路別サーキットブレーカー: "from->to" -> 状態（Across には適用しない）
+    let mut relay_circuits: HashMap<String, RouteCircuit> = HashMap::new();
 
     for round in 1..=rounds {
         let ts = now_unix();
@@ -260,12 +312,28 @@ async fn main() {
                     continue;
                 }
                 for provider in ["across", "relay"] {
-                    // 無料APIへの配慮として間隔を空ける（24 quote/ラウンド）
-                    tokio::time::sleep(Duration::from_millis(300)).await;
                     let quote = if provider == "across" {
+                        // Across は初夜正常。従来どおり300ms間隔で壊さない
+                        tokio::time::sleep(Duration::from_millis(300)).await;
                         fetch_across(&client, from, to, origin_gas).await
                     } else {
-                        fetch_relay(&client, from, to).await
+                        let route = format!("{}->{}", from.id, to.id);
+                        let circuit = relay_circuits.entry(route).or_default();
+                        if circuit.should_skip(round) {
+                            // 意図的停止。APIエラーと区別できるよう skipped と明記する
+                            // （集計では実APIエラー率の分母から除き、停止経路数として別掲）
+                            Err(format!(
+                                "skipped: relay circuit open (429 x{relay_429_trip}; probe at round {})",
+                                circuit.skip_until_round
+                            ))
+                        } else {
+                            // Relay は間隔を延長して呼ぶ（初夜429対策）
+                            tokio::time::sleep(Duration::from_millis(relay_interval_ms)).await;
+                            let q = fetch_relay(&client, from, to).await;
+                            let is_429 = q.as_ref().err().map(|e| is_http_429(e)).unwrap_or(false);
+                            circuit.record(round, is_429, relay_429_trip, relay_cooldown);
+                            q
+                        }
                     };
                     rows.push(Row {
                         provider,
@@ -292,6 +360,7 @@ async fn main() {
         let mut best_line = String::new();
         let mut best_net = f64::MIN;
         let mut errors = 0usize;
+        let mut skipped = 0usize;
 
         for r in &rows {
             let key = format!("{}:{}->{}", r.provider, r.from.id, r.to.id);
@@ -353,7 +422,11 @@ async fn main() {
                     );
                 }
                 Err(e) => {
-                    errors += 1;
+                    if e.starts_with("skipped:") {
+                        skipped += 1;
+                    } else {
+                        errors += 1;
+                    }
                     // 失敗を空欄でなく error 列に残す（「緑なのにデータなし」防止。
                     // 列数14を保つ: 数値列は空欄、above/qualified は 0）
                     let _ = writeln!(
@@ -380,7 +453,7 @@ async fn main() {
             .map(|(k, since)| format!("{k}({}分)", (ts - since) / 60))
             .collect();
         println!(
-            "[{round}/{rounds}] ts={ts} 閾値超え{}件 3分持続{:?} errors={errors} | {}",
+            "[{round}/{rounds}] ts={ts} 閾値超え{}件 3分持続{:?} errors={errors} skipped={skipped} | {}",
             above_now.len(),
             sustained,
             if best_line.is_empty() {
@@ -453,6 +526,43 @@ mod tests {
         assert!((q.amount_out_usd - 64.971777).abs() < 1e-9);
         assert!((q.gas_usd - 0.000738).abs() < 1e-9);
         assert_eq!(q.fill_time_sec, Some(1.0));
+    }
+
+    #[test]
+    fn relay_circuit_trips_and_probes() {
+        let mut c = RouteCircuit::default();
+        // 連続2回までは停止しない
+        c.record(1, true, 3, 30);
+        c.record(2, true, 3, 30);
+        assert!(!c.should_skip(3));
+        // 3回目で停止し、round 33 未満はスキップ、33 でプローブ
+        c.record(3, true, 3, 30);
+        assert!(c.should_skip(4));
+        assert!(c.should_skip(32));
+        assert!(!c.should_skip(33));
+        // プローブで再び429なら即再停止
+        c.record(33, true, 3, 30);
+        assert!(c.should_skip(34));
+        assert!(!c.should_skip(63));
+        // プローブ成功で通常復帰し、連続カウントもリセット
+        c.record(63, false, 3, 30);
+        assert!(!c.should_skip(64));
+        c.record(64, true, 3, 30);
+        assert!(!c.should_skip(65));
+    }
+
+    #[test]
+    fn relay_circuit_ignores_non_429() {
+        let mut c = RouteCircuit::default();
+        c.record(1, true, 3, 30);
+        c.record(2, true, 3, 30);
+        // 429 以外（成功・他エラー）で連続カウントが切れる
+        c.record(3, false, 3, 30);
+        c.record(4, true, 3, 30);
+        c.record(5, true, 3, 30);
+        assert!(!c.should_skip(6));
+        assert!(is_http_429("http 429 Too Many Requests"));
+        assert!(!is_http_429("http 403 Forbidden"));
     }
 
     #[test]
