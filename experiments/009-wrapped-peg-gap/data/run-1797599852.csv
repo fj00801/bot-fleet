@@ -1,0 +1,9 @@
+timestamp,target,network,pool_ratio,signal_dev_pct,reserve_usd,vol24_usd,pool_fee_pct,exec_dev_ab_pct,exec_dev_ba_pct,gas_usd_best,net_exec_pct,roundtrip_net_pct,above_threshold,error
+1797599852,arb-usdc-usdce,arbitrum,1.000543,0.0543,64421,173529,,0.0257,-0.0033,0.0136,0.0049,-0.0060,0,
+1797599852,arb-usdc-usdt,arbitrum,1.000454,0.0454,663691,923057,0.010,0.0878,-0.0784,0.0053,0.0796,-0.0183,0,
+1797599852,base-usdbc-usdc,base,,,,,-0.0074,0.0088,0.0020,0.0058,-0.0044,0,pool: http 429 Too Many Requests 
+1797599852,base-axlusdc-usdc,base,0.998698,-0.1302,121884,2898,,-0.0189,0.0179,0.0020,0.0149,-0.0084,0,
+1797599852,sonic-usdce-usdt,sonic,1.001296,0.1296,523543,20516,0.010,,,,,,0,
+1797599852,sonic-usdce-scusd,sonic,0.999763,-0.0237,30608,2597,0.010,,,,,,0,
+1797599852,unichain-usdc-usd0,unichain,1.000857,0.0857,146182,19860,0.010,0.0853,-0.0929,0.0005,0.0846,-0.0099,0,
+1797599852,unichain-usdc-usdt,unichain,1.007754,0.7754,9494,6,0.050,0.6638,-0.7902,0.0007,0.6627,-0.1339,1,
