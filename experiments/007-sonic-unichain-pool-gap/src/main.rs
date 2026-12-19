@@ -118,7 +118,7 @@ const TARGETS: [Target; 3] = [
 const CSV_HEADER: &str = "timestamp,chain,target,pool,asset,quote,pool_price,ref_price,\
 gross_gap_pct,direction,fee_pct,impact_pct,exit_fee_pct,gas_pct,net_pct,\
 net_no_impact_pct,reserve_usd,volume_h24_usd,persist_30s_net_pct,\
-persist_60s_net_pct,exec_net_pct,exec_gas_usd,qualified,error";
+persist_60s_net_pct,exec_net_pct,exec_gas_usd,roundtrip_exec_net_pct,exit_gas_usd,qualified,error";
 
 fn env_u64(key: &str, default: u64) -> u64 {
     std::env::var(key)
@@ -350,10 +350,17 @@ fn exec_net_pct(
     }
 }
 
+// 両レグ実測の往復 net（純粋関数）。final_value_usd は出口 quote で実際に
+// 受け取る数量を基準価格で評価した USD 額。想定手数料は使わない。
+fn roundtrip_exec_net_pct(final_value_usd: f64, gas_total_usd: f64) -> f64 {
+    (final_value_usd / TRADE_USD - 1.0) * 100.0 - 100.0 * gas_total_usd / TRADE_USD
+}
+
 // 精査フェーズの合格判定（panel 2026-12-18）。
 // exec_net >= +0.30% かつ persist_60s >= +0.30% かつ persist_60s が
 // 初回 net と完全一致しない（stale quote 疑いの除外。CSV 記録精度 4桁で比較）。
 fn is_qualified(initial_net_pct: f64, persist_60s: Option<f64>, exec_net: Option<f64>) -> bool {
+    // 最終精査（panel 2026-12-19）: exec_net は両レグ実測 roundtrip net を渡す
     match (persist_60s, exec_net) {
         (Some(p60), Some(ex)) => {
             ex >= CANDIDATE_NET_PCT
@@ -364,14 +371,55 @@ fn is_qualified(initial_net_pct: f64, persist_60s: Option<f64>, exec_net: Option
     }
 }
 
-// 候補検知時に入口レグの Paraswap 実行 quote（Unichain 130）を取得し、
-// (exec_net_pct, 入口 gas USD) を返す。失敗は Err で返し error 列に残す。
+// Paraswap quote 1回分。(受取数量 raw, gas USD) を返す。
+async fn fetch_paraswap_quote(
+    client: &reqwest::Client,
+    src: &str,
+    dest: &str,
+    amount_raw: f64,
+    src_dec: u32,
+    dest_dec: u32,
+    fallback_gas: f64,
+) -> Result<(f64, f64), String> {
+    let url = format!(
+        "{}?srcToken={}&destToken={}&amount={:.0}&srcDecimals={}&destDecimals={}&side=SELL&network={}",
+        PARASWAP_BASE, src, dest, amount_raw, src_dec, dest_dec, UNICHAIN_NETWORK
+    );
+    let v = fetch_json(client, &url).await?;
+    let route = v.get("priceRoute").ok_or_else(|| {
+        format!(
+            "priceRoute が無い: {}",
+            v.to_string().chars().take(100).collect::<String>()
+        )
+    })?;
+    let dest_amount = route
+        .get("destAmount")
+        .and_then(as_f64)
+        .ok_or_else(|| "destAmount が無い".to_string())?;
+    let gas = route
+        .get("gasCostUSD")
+        .and_then(as_f64)
+        .unwrap_or(fallback_gas);
+    Ok((dest_amount, gas))
+}
+
+struct ExecResult {
+    exec_net_pct: f64, // 入口のみ実測＋exit想定（従来列、比較用）
+    entry_gas_usd: f64,
+    roundtrip_exec_net_pct: f64, // 両レグ実測（最終精査の判定値）
+    exit_gas_usd: f64,
+}
+
+// 候補検知時に入口＋出口の両レグ Paraswap quote（Unichain 130）を取得する。
+// 入口で受け取る数量そのものを出口 quote の投入量にし、最終受取額を
+// 基準価格で評価して往復 net を出す。想定手数料は判定に使わない。
+// exec_net>net の乖離原因（基準価格のズレか実在か）は、従来 exec_net_pct と
+// roundtrip_exec_net_pct の差として CSV 上で切り分けられる。
 async fn fetch_exec_net(
     client: &reqwest::Client,
     t: &Target,
     m: &Measurement,
-) -> Result<(f64, f64), String> {
-    // $65 相当の投入数量を方向に応じて決める
+) -> Result<ExecResult, String> {
     let (src, dest, src_dec, dest_dec, src_usd, dest_usd) = if m.direction == "buy_pool_sell_ref" {
         (
             t.quote_token,
@@ -395,35 +443,34 @@ async fn fetch_exec_net(
         return Err("基準価格が0以下".to_string());
     }
     let amount_raw = (TRADE_USD / src_usd) * 10f64.powi(src_dec as i32);
-    let url = format!(
-        "{}?srcToken={}&destToken={}&amount={:.0}&srcDecimals={}&destDecimals={}&side=SELL&network={}",
-        PARASWAP_BASE, src, dest, amount_raw, src_dec, dest_dec, UNICHAIN_NETWORK
-    );
-    let v = fetch_json(client, &url).await?;
-    let route = v.get("priceRoute").ok_or_else(|| {
-        format!(
-            "priceRoute が無い: {}",
-            v.to_string().chars().take(100).collect::<String>()
-        )
-    })?;
-    let dest_amount = route
-        .get("destAmount")
-        .and_then(as_f64)
-        .ok_or_else(|| "destAmount が無い".to_string())?;
-    let received = dest_amount / 10f64.powi(dest_dec as i32);
-    let received_value_usd = received * dest_usd;
-    let entry_gas_usd = route
-        .get("gasCostUSD")
-        .and_then(as_f64)
-        .unwrap_or(t.gas_usd);
-    // gas は入口（quote 実測）+ exit（想定）の2 tx 分
-    let net = exec_net_pct(
+    let (received_raw, entry_gas_usd) =
+        fetch_paraswap_quote(client, src, dest, amount_raw, src_dec, dest_dec, t.gas_usd).await?;
+    let received_value_usd = received_raw / 10f64.powi(dest_dec as i32) * dest_usd;
+    let exec_net = exec_net_pct(
         m.direction,
         received_value_usd,
         t.exit_fee_pct,
         entry_gas_usd + t.gas_usd,
     );
-    Ok((net, entry_gas_usd))
+    // 出口レグ: 受け取った数量をそのまま逆向きに quote
+    let (final_raw, exit_gas_usd) = fetch_paraswap_quote(
+        client,
+        dest,
+        src,
+        received_raw,
+        dest_dec,
+        src_dec,
+        t.gas_usd,
+    )
+    .await?;
+    let final_value_usd = final_raw / 10f64.powi(src_dec as i32) * src_usd;
+    let roundtrip = roundtrip_exec_net_pct(final_value_usd, entry_gas_usd + exit_gas_usd);
+    Ok(ExecResult {
+        exec_net_pct: exec_net,
+        entry_gas_usd,
+        roundtrip_exec_net_pct: roundtrip,
+        exit_gas_usd,
+    })
 }
 
 // エラー行（列数をヘッダーと一致させる）
@@ -437,7 +484,7 @@ fn error_row(ts: u64, t: &Target, err: &str) -> String {
         t.quote.to_string(),
     ];
     // pool_price .. qualified の17列は空欄、最後が error
-    cols.resize(23, String::new());
+    cols.resize(25, String::new());
     cols.push(err.replace(',', ";"));
     cols.join(",")
 }
@@ -515,13 +562,17 @@ async fn main() {
                     let mut persist_60s = None;
                     let mut exec_net = None;
                     let mut exec_gas = None;
+                    let mut roundtrip_exec_net = None;
+                    let mut exit_gas = None;
                     let mut errs: Vec<String> = Vec::new();
                     if m.net_pct >= CANDIDATE_NET_PCT {
                         candidates += 1;
                         match fetch_exec_net(&client, t, &m).await {
-                            Ok((net, gas)) => {
-                                exec_net = Some(net);
-                                exec_gas = Some(gas);
+                            Ok(r) => {
+                                exec_net = Some(r.exec_net_pct);
+                                exec_gas = Some(r.entry_gas_usd);
+                                roundtrip_exec_net = Some(r.roundtrip_exec_net_pct);
+                                exit_gas = Some(r.exit_gas_usd);
                             }
                             Err(e) => errs.push(format!("exec_quote失敗: {}", e)),
                         }
@@ -539,7 +590,7 @@ async fn main() {
                             }
                         }
                     }
-                    let qualified = is_qualified(m.net_pct, persist_60s, exec_net);
+                    let qualified = is_qualified(m.net_pct, persist_60s, roundtrip_exec_net);
                     if qualified {
                         qualified_count += 1;
                     }
@@ -566,6 +617,8 @@ async fn main() {
                         cell(persist_60s, 4),
                         cell(exec_net, 4),
                         cell(exec_gas, 6),
+                        cell(roundtrip_exec_net, 4),
+                        cell(exit_gas, 6),
                         if qualified {
                             "1".to_string()
                         } else {
@@ -650,6 +703,15 @@ mod tests {
         let row = error_row(123, &TARGETS[0], "HTTP 429: rate, limit");
         assert_eq!(row.matches(',').count() + 1, header_cols);
         assert!(row.ends_with("HTTP 429: rate; limit"));
+    }
+
+    #[test]
+    fn roundtrip_exec_net_both_legs() {
+        // $65 -> 入口 -> 出口で $65.325（+0.5%）、gas 合計 $0.002
+        let net = roundtrip_exec_net_pct(65.325, 0.002);
+        assert!((net - (0.5 - 100.0 * 0.002 / 65.0)).abs() < 1e-9);
+        // 出口で食われて $64.9 ならマイナス
+        assert!(roundtrip_exec_net_pct(64.9, 0.002) < 0.0);
     }
 
     #[test]

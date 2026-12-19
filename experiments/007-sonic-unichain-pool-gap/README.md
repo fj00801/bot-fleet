@@ -5,10 +5,10 @@ weak-evm-scanner で候補が集中した Unichain の3プールについて、
 entry（対象プール）+ exit（基準市場想定）の手数料後往復 net を測る。
 設計と合格の形は DESIGN.md。
 
-- 精査フェーズ（2026-12-18 panel 条件付き昇格）: Sonic は切り離し Unichain のみ。
-  候補検知時に Paraswap（network 130）実行 quote で `exec_net_pct` を記録し、
-  持続確認は30秒・60秒の2段階
-- 合格の形: `exec_net_pct` +0.30% 以上 かつ `persist_60s_net_pct` +0.30% 以上
+- 最終精査（2026-12-19 panel）: Unichain のみ。候補検知時に入口＋出口の両レグ
+  Paraswap（network 130）quote で `roundtrip_exec_net_pct`（両レグ実測）を記録し、
+  持続確認は30秒・60秒の2段階。従来 `exec_net_pct` は比較用
+- 合格の形: `roundtrip_exec_net_pct` +0.30% 以上 かつ `persist_60s_net_pct` +0.30% 以上
   （初回 net と完全一致しない）が1日3回以上（CSV の `qualified=1`）。
   修正後48時間で合格0回なら Fail Fast
 - 実行: `cargo run --release`（既定 1440回 × 60秒 ≒ 24時間。Ctrl+C で止めても CSV は残る）
