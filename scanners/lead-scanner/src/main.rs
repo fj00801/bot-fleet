@@ -18,6 +18,12 @@
 //      Relay見積もり非対称（出金側の目減り）を拾う。
 // どちらも「見る価値」までで、実験化は panel 判定と素性・出口確認が前提。
 // LEAD_AXES=0 で軸を止める / AXES_ONLY=1 で型①を止めて軸だけ回す（動作確認用）。
+//
+// lead inflow JSON（2026-12-19 panel 提案）:
+// ダイジェスト生成時に型② Yields差分・型④ TVL差分・RSS見出し（検証済み12フィード）を
+// returns/inbox/YYYY-MM-DD.jsonl へ1行追記する。候補0件でも missing_reason の
+// 固定1行で欠損理由を残す。LEAD_INBOX_DIR で出力先変更（ai-context-pack の
+// returns/inbox を直接指せる）、LEAD_INBOX=0 / LEAD_RSS=0 で各々止められる。
 use serde::Deserialize;
 use serde_json::Value;
 use std::fs;
@@ -1015,7 +1021,341 @@ async fn fetch_relay_quote(
     Err("Relay HTTP 429: 再試行後もレート制限".to_string())
 }
 
-async fn section_type2(client: &reqwest::Client) -> String {
+// ---- lead inflow JSON（2026-12-19 panel 提案）----
+// 日次ダイジェスト時に、型② Yields差分・型④ TVL差分・RSS見出しを
+// returns/inbox/YYYY-MM-DD.jsonl へ1行（1実行=1 JSON）追記する。
+// panel へ渡す材料を機械可読にし、候補0件の日も「なぜ0件か」を
+// missing_reason の固定1行で残す（欠損を無言にしない）。
+// 出力先は LEAD_INBOX_DIR で変更可（PC実行時に ai-context-pack の
+// returns/inbox を直接指せる）。LEAD_INBOX=0 で止める / LEAD_RSS=0 でRSSだけ止める。
+
+// RSS 監視フィード（2026-12-06 検証済みの12件。rss_watch.py と同じ一覧）
+const RSS_FEEDS: &[(&str, &str, &str)] = &[
+    ("shinshin", "note", "https://note.com/shinshin_trade/rss"),
+    ("Hoheto", "note", "https://note.com/hht/rss"),
+    ("Ros", "note", "https://note.com/ros_1224/rss"),
+    ("richwomanbtc", "note", "https://note.com/richwomanbtc/rss"),
+    ("heppokoyaro", "note", "https://note.com/crypto_hepyar/rss"),
+    ("タルミケイ", "note", "https://note.com/tarumikei/rss"),
+    ("Shikimi", "note", "https://note.com/shikimi_crypto/rss"),
+    ("Kashihara", "note", "https://note.com/kashihara1/rss"),
+    ("purin", "note", "https://note.com/purinduke/rss"),
+    ("UKI", "note", "https://note.com/uki_profit/rss"),
+    ("塩辛botter", "zenn", "https://zenn.dev/kobao/feed"),
+    ("ちゃま", "zenn", "https://zenn.dev/chamafoobar/feed"),
+];
+const RSS_PER_FEED_N: usize = 3; // フィードごとの見出し上限（重複は link で除去できる形）
+
+fn xml_unescape(s: &str) -> String {
+    let mut out = s
+        .replace("<![CDATA[", "")
+        .replace("]]>", "")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&#39;", "'");
+    // 数値文字参照 &#123; / &#x1F600; を解く（見出しの絵文字等）
+    while let Some(start) = out.find("&#") {
+        let Some(end_rel) = out[start..].find(';') else {
+            break;
+        };
+        let end = start + end_rel;
+        let body = &out[start + 2..end];
+        let code = if let Some(hex) = body.strip_prefix('x').or_else(|| body.strip_prefix('X')) {
+            u32::from_str_radix(hex, 16).ok()
+        } else {
+            body.parse::<u32>().ok()
+        };
+        match code.and_then(char::from_u32) {
+            Some(c) => out.replace_range(start..=end, &c.to_string()),
+            None => break,
+        }
+    }
+    out.replace("&amp;", "&").trim().to_string()
+}
+
+// <tag ...>...</tag> の中身を全部取り出す（属性付き開始タグも可）。
+// RSS 2.0 / Atom の見出し抽出専用の軽量パーサ（依存を増やさない）。
+fn extract_tag_blocks(xml: &str, tag: &str) -> Vec<String> {
+    let open = format!("<{}", tag);
+    let close = format!("</{}>", tag);
+    let mut blocks = Vec::new();
+    let mut rest = xml;
+    while let Some(start) = rest.find(&open) {
+        let after = &rest[start..];
+        // <itemfoo> のような別タグを拾わない
+        let next = after[open.len()..].chars().next();
+        if !matches!(
+            next,
+            Some('>') | Some(' ') | Some('\t') | Some('\n') | Some('/')
+        ) {
+            rest = &after[open.len()..];
+            continue;
+        }
+        let Some(gt) = after.find('>') else { break };
+        if after[..gt].ends_with('/') {
+            rest = &after[gt + 1..];
+            continue;
+        }
+        let inner_start = gt + 1;
+        let Some(end_rel) = after[inner_start..].find(&close) else {
+            break;
+        };
+        blocks.push(after[inner_start..inner_start + end_rel].to_string());
+        rest = &after[inner_start + end_rel + close.len()..];
+    }
+    blocks
+}
+
+fn extract_tag_text(block: &str, tag: &str) -> Option<String> {
+    extract_tag_blocks(block, tag)
+        .into_iter()
+        .next()
+        .map(|s| xml_unescape(&s))
+        .filter(|s| !s.is_empty())
+}
+
+// Atom の <link href="..."/> から href を取る
+fn extract_atom_link(block: &str) -> Option<String> {
+    let mut rest = block;
+    while let Some(start) = rest.find("<link") {
+        let after = &rest[start..];
+        let Some(gt) = after.find('>') else { break };
+        let tag = &after[..gt];
+        if let Some(href_start) = tag.find("href=\"") {
+            let href = &tag[href_start + 6..];
+            if let Some(end) = href.find('"') {
+                let url = xml_unescape(&href[..end]);
+                if !url.is_empty() && !tag.contains("rel=\"self\"") {
+                    return Some(url);
+                }
+            }
+        }
+        rest = &after[gt + 1..];
+    }
+    None
+}
+
+// RSS 2.0（item）と Atom（entry）の見出しを最大 limit 件取り出す。
+// link の無い項目は捨てる（panel 材料として辿れないため）。
+fn parse_rss_headlines(xml: &str, limit: usize) -> Vec<(String, String, Option<String>)> {
+    let mut items = Vec::new();
+    let item_blocks = extract_tag_blocks(xml, "item");
+    if !item_blocks.is_empty() {
+        for block in item_blocks {
+            let title = extract_tag_text(&block, "title").unwrap_or_default();
+            let Some(link) = extract_tag_text(&block, "link") else {
+                continue;
+            };
+            let published = extract_tag_text(&block, "pubDate");
+            items.push((title, link, published));
+            if items.len() >= limit {
+                break;
+            }
+        }
+        return items;
+    }
+    for block in extract_tag_blocks(xml, "entry") {
+        let title = extract_tag_text(&block, "title").unwrap_or_default();
+        let Some(link) = extract_atom_link(&block) else {
+            continue;
+        };
+        let published =
+            extract_tag_text(&block, "published").or_else(|| extract_tag_text(&block, "updated"));
+        items.push((title, link, published));
+        if items.len() >= limit {
+            break;
+        }
+    }
+    items
+}
+
+async fn fetch_rss_headlines(client: &reqwest::Client) -> Value {
+    let mut headlines: Vec<Value> = Vec::new();
+    let mut errors: Vec<Value> = Vec::new();
+    let mut ok_feeds = 0usize;
+    for (author, platform, url) in RSS_FEEDS {
+        let result = client
+            .get(*url)
+            .header("User-Agent", "lead-scanner/0.1 (bot-fleet, dry-run)")
+            .timeout(std::time::Duration::from_secs(20))
+            .send()
+            .await;
+        match result {
+            Ok(resp) if resp.status().is_success() => match resp.text().await {
+                Ok(body) => {
+                    let items = parse_rss_headlines(&body, RSS_PER_FEED_N);
+                    if items.is_empty() {
+                        errors.push(serde_json::json!({
+                            "author": author, "platform": platform, "url": url,
+                            "error": "⚠️見出しを抽出できない（形式変更の可能性）",
+                        }));
+                    } else {
+                        ok_feeds += 1;
+                        for (title, link, published) in items {
+                            headlines.push(serde_json::json!({
+                                "author": author, "platform": platform,
+                                "title": title, "link": link, "published": published,
+                            }));
+                        }
+                    }
+                }
+                Err(e) => errors.push(serde_json::json!({
+                    "author": author, "platform": platform, "url": url,
+                    "error": format!("⚠️本文の取得に失敗: {}", e),
+                })),
+            },
+            Ok(resp) => errors.push(serde_json::json!({
+                "author": author, "platform": platform, "url": url,
+                "error": format!("⚠️HTTP {}", resp.status().as_u16()),
+            })),
+            Err(e) => errors.push(serde_json::json!({
+                "author": author, "platform": platform, "url": url,
+                "error": format!("⚠️HTTP取得に失敗: {}", e),
+            })),
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    }
+    let missing_reason = if headlines.is_empty() {
+        Some(format!(
+            "RSS見出し0件: {}フィード中{}件が取得失敗（欠損。0件を「新着なし」と読まない）",
+            RSS_FEEDS.len(),
+            errors.len()
+        ))
+    } else {
+        None
+    };
+    serde_json::json!({
+        "status": if errors.is_empty() { "ok" } else if headlines.is_empty() { "error" } else { "partial" },
+        "feed_count": RSS_FEEDS.len(),
+        "ok_feed_count": ok_feeds,
+        "headline_count": headlines.len(),
+        "headlines": headlines,
+        "errors": errors,
+        "missing_reason": missing_reason,
+    })
+}
+
+fn disabled_section_json(reason: &str) -> Value {
+    serde_json::json!({
+        "status": "disabled",
+        "candidate_count": 0,
+        "candidates": [],
+        "missing_reason": reason,
+        "error": null,
+    })
+}
+
+fn section_candidate_count(section: &Value) -> usize {
+    section
+        .get("candidate_count")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0) as usize
+}
+
+// 候補0件の日の欠損理由を固定1行で作る（改行なし・⚠️で取得失敗を区別）。
+fn missing_reason_line(type2: &Value, type4: &Value, rss: &Value) -> String {
+    let describe = |label: &str, section: &Value| -> String {
+        let status = section
+            .get("status")
+            .and_then(|v| v.as_str())
+            .unwrap_or("unknown");
+        match status {
+            "ok" => format!("{}通過0件（取得成功）", label),
+            // 型④は Abstract 未測定等で常時 partial になりうるため、判定不能とは言わない
+            "partial" => format!("{}候補0件（一部⚠️あり）", label),
+            "disabled" => format!("{}無効化中", label),
+            _ => format!("⚠️{}取得失敗のため判定不能", label),
+        }
+    };
+    let rss_count = rss
+        .get("headline_count")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
+    let rss_errors = rss
+        .get("errors")
+        .and_then(|v| v.as_array())
+        .map(|a| a.len())
+        .unwrap_or(0);
+    let rss_part = if rss_errors > 0 {
+        format!(
+            "RSS見出し{}件（⚠️{}フィード取得失敗）",
+            rss_count, rss_errors
+        )
+    } else {
+        format!("RSS見出し{}件", rss_count)
+    };
+    format!(
+        "候補0件: {} / {} / {}",
+        describe("型②", type2),
+        describe("型④", type4),
+        rss_part
+    )
+}
+
+// inbox へ追記する1実行分のレコードを組み立てる。
+// candidate_total は型②+型④（RSS見出しは候補でなく材料なので別数え）。
+// missing_reason は候補0件のときだけ固定1行、候補ありなら null。
+fn build_inbox_record(
+    date: &str,
+    generated_at_unix: u64,
+    digest_path: &str,
+    type2: Value,
+    type4: Value,
+    rss: Value,
+) -> Value {
+    let candidate_total = section_candidate_count(&type2) + section_candidate_count(&type4);
+    let missing_reason = if candidate_total == 0 {
+        Some(missing_reason_line(&type2, &type4, &rss))
+    } else {
+        None
+    };
+    let mut warnings: Vec<String> = Vec::new();
+    for (label, section) in [("型②", &type2), ("型④", &type4), ("RSS", &rss)] {
+        // 意図的な無効化は欠損ではないので⚠️にしない（missing_reason には残る）
+        if section.get("status").and_then(|v| v.as_str()) == Some("disabled") {
+            continue;
+        }
+        if let Some(err) = section.get("error").and_then(|v| v.as_str()) {
+            warnings.push(format!("⚠️{}: {}", label, err));
+        }
+        if let Some(reason) = section.get("missing_reason").and_then(|v| v.as_str()) {
+            warnings.push(format!("⚠️{}: {}", label, reason));
+        }
+    }
+    serde_json::json!({
+        "schema_version": 1,
+        "date": date,
+        "generated_at_unix": generated_at_unix,
+        "source": "lead-scanner",
+        "digest_path": digest_path,
+        "candidate_total": candidate_total,
+        "missing_reason": missing_reason,
+        "warnings": warnings,
+        "type2_yields": type2,
+        "type4_bridge_tvl": type4,
+        "rss": rss,
+    })
+}
+
+// returns/inbox/YYYY-MM-DD.jsonl へ1行追記する（同日再実行は行が増える）。
+fn append_inbox_record(dir: &str, date: &str, record: &Value) -> Result<String, String> {
+    use std::io::Write;
+    fs::create_dir_all(dir).map_err(|e| format!("{} を作れませんでした: {}", dir, e))?;
+    let path = format!("{}/{}.jsonl", dir.trim_end_matches('/'), date);
+    let line = serde_json::to_string(record)
+        .map_err(|e| format!("inbox レコードのJSON化に失敗: {}", e))?;
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .map_err(|e| format!("{} を開けませんでした: {}", path, e))?;
+    writeln!(file, "{}", line).map_err(|e| format!("{} 追記失敗: {}", path, e))?;
+    Ok(path)
+}
+
+async fn section_type2(client: &reqwest::Client) -> (String, Value) {
     let mut out = String::new();
     out.push_str("## 型② インセンティブ乖離（DefiLlama Yields 報酬APY急変）\n\n");
     out.push_str(&format!(
@@ -1023,19 +1363,31 @@ async fn section_type2(client: &reqwest::Client) -> String {
         YIELD_MIN_TVL_USD as u64, YIELD_MIN_REWARD_APY as u64, YIELD_MAX_APY as u64,
         YIELD_MIN_ABS_PCT1D_PP as u64, YIELD_TOP_N
     ));
-    match fetch_json_retry(client, YIELDS_URL).await {
+    let error_json = |msg: &str| {
+        serde_json::json!({
+            "status": "error",
+            "total_pools": null,
+            "candidate_count": 0,
+            "candidates": [],
+            "missing_reason": format!("型②候補0件: ⚠️取得失敗のため判定不能（{}）", msg),
+            "error": msg,
+        })
+    };
+    let json = match fetch_json_retry(client, YIELDS_URL).await {
         Ok(body) => {
             let pools: Vec<YieldPool> = match body.get("data") {
                 Some(data) => match serde_json::from_value(data.clone()) {
                     Ok(p) => p,
                     Err(e) => {
-                        out.push_str(&format!("⚠️取得失敗: Yields data の解釈に失敗: {}\n\n", e));
-                        return out;
+                        let msg = format!("Yields data の解釈に失敗: {}", e);
+                        out.push_str(&format!("⚠️取得失敗: {}\n\n", msg));
+                        return (out, error_json(&msg));
                     }
                 },
                 None => {
-                    out.push_str("⚠️取得失敗: Yields レスポンスに data が無い\n\n");
-                    return out;
+                    let msg = "Yields レスポンスに data が無い".to_string();
+                    out.push_str(&format!("⚠️取得失敗: {}\n\n", msg));
+                    return (out, error_json(&msg));
                 }
             };
             let cands = yield_candidates(&pools);
@@ -1071,16 +1423,47 @@ async fn section_type2(client: &reqwest::Client) -> String {
                 }
                 out.push('\n');
             }
+            let candidates: Vec<Value> = cands
+                .iter()
+                .take(YIELD_TOP_N)
+                .map(|p| {
+                    serde_json::json!({
+                        "chain": p.chain,
+                        "project": p.project,
+                        "symbol": p.symbol,
+                        "tvl_usd": p.tvl_usd,
+                        "apy_pct": p.apy,
+                        "apy_base_pct": p.apy_base,
+                        "apy_reward_pct": p.apy_reward,
+                        "reward_share_pct": reward_share_pct(p),
+                        "apy_pct_1d_pp": p.apy_pct_1d,
+                        "apy_pct_7d_pp": p.apy_pct_7d,
+                        "apy_mean_30d_pct": p.apy_mean_30d,
+                        "stablecoin": p.stablecoin,
+                    })
+                })
+                .collect();
+            serde_json::json!({
+                "status": "ok",
+                "total_pools": pools.len(),
+                "candidate_count": cands.len(),
+                "candidates": candidates,
+                "missing_reason": if cands.is_empty() {
+                    Some(format!("型②候補0件: 全{}プール取得成功でフィルター通過なし", pools.len()))
+                } else { None },
+                "error": null,
+            })
         }
         Err(e) => {
             eprintln!("型② Yields 取得失敗: {}", e);
             out.push_str(&format!("⚠️取得失敗: {}\n\n", e));
+            error_json(&e)
         }
-    }
-    out
+    };
+    (out, json)
 }
 
-async fn section_type4(client: &reqwest::Client) -> String {
+async fn section_type4(client: &reqwest::Client) -> (String, Value) {
     let mut out = String::new();
     out.push_str("## 型④ ブリッジ遅延（新興L2 TVL急変 + Relay 出金非対称）\n\n");
     out.push_str(&format!(
@@ -1091,6 +1474,9 @@ async fn section_type4(client: &reqwest::Client) -> String {
     ));
     out.push_str("| チェーン | TVL $M | TVL1日% | TVL7日% | 入金raw%（Base→） | 出金raw%（→Base） | 非対称pp | 出金fill秒 | 判定・⚠️ |\n|---|---|---|---|---|---|---|---|---|\n");
     let mut relay_calls = 0usize;
+    let mut rows: Vec<Value> = Vec::new();
+    let mut candidate_count = 0usize;
+    let mut warning_rows = 0usize;
     for watch in BRIDGE_WATCHLIST {
         let mut notes: Vec<String> = Vec::new();
         if !watch.note.is_empty() {
@@ -1168,6 +1554,24 @@ async fn section_type4(client: &reqwest::Client) -> String {
             _ => None,
         };
         let reasons = bridge_candidate_reasons(tvl_1d, tvl_7d, out_raw, asymmetry);
+        if !reasons.is_empty() {
+            candidate_count += 1;
+        }
+        if notes.iter().any(|n| n.contains('⚠')) {
+            warning_rows += 1;
+        }
+        rows.push(serde_json::json!({
+            "chain": watch.llama_name,
+            "tvl_usd_m": tvl_m,
+            "tvl_1d_pct": tvl_1d,
+            "tvl_7d_pct": tvl_7d,
+            "in_raw_pct": in_raw,
+            "out_raw_pct": out_raw,
+            "asymmetry_pp": asymmetry,
+            "out_fill_sec": out_fill,
+            "candidate_reasons": reasons.clone(),
+            "notes": notes.clone(),
+        }));
         let verdict = if reasons.is_empty() {
             "—".to_string()
         } else {
@@ -1192,7 +1596,21 @@ async fn section_type4(client: &reqwest::Client) -> String {
         ));
     }
     out.push('\n');
-    out
+    let json = serde_json::json!({
+        "status": if warning_rows == 0 { "ok" } else { "partial" },
+        "watch_count": BRIDGE_WATCHLIST.len(),
+        "candidate_count": candidate_count,
+        "warning_row_count": warning_rows,
+        "rows": rows,
+        "missing_reason": if candidate_count == 0 {
+            Some(format!(
+                "型④候補0件: 監視{}チェーン中⚠️行{}件（閾値未達と取得失敗を混同しない）",
+                BRIDGE_WATCHLIST.len(), warning_rows
+            ))
+        } else { None },
+        "error": null,
+    });
+    (out, json)
 }
 
 #[tokio::main]
@@ -1336,16 +1754,66 @@ async fn main() {
         tokio::time::sleep(std::time::Duration::from_secs(3)).await;
     }
 
-    if axes_enabled {
-        out.push_str(&section_type2(&client).await);
-        out.push_str(&section_type4(&client).await);
-    }
+    let (type2_json, type4_json) = if axes_enabled {
+        let (text2, json2) = section_type2(&client).await;
+        out.push_str(&text2);
+        let (text4, json4) = section_type4(&client).await;
+        out.push_str(&text4);
+        (json2, json4)
+    } else {
+        (
+            disabled_section_json("型②候補0件: LEAD_AXES=0 で無効化中"),
+            disabled_section_json("型④候補0件: LEAD_AXES=0 で無効化中"),
+        )
+    };
 
     if let Err(e) = fs::create_dir_all("digests") {
         eprintln!("digests/ を作れませんでした: {}", e);
         std::process::exit(1);
     }
     let path = format!("digests/{}.md", date);
+
+    // lead inflow JSON: 型②④差分＋RSS見出しを returns/inbox/ へ1行追記。
+    // 失敗してもダイジェストは出すが、⚠️として本文と標準エラーに残す。
+    let inbox_enabled = std::env::var("LEAD_INBOX")
+        .map(|v| v != "0")
+        .unwrap_or(true);
+    if inbox_enabled {
+        let rss_enabled = std::env::var("LEAD_RSS").map(|v| v != "0").unwrap_or(true);
+        let rss_json = if rss_enabled {
+            fetch_rss_headlines(&client).await
+        } else {
+            serde_json::json!({
+                "status": "disabled",
+                "feed_count": RSS_FEEDS.len(),
+                "ok_feed_count": 0,
+                "headline_count": 0,
+                "headlines": [],
+                "errors": [],
+                "missing_reason": "RSS見出し0件: LEAD_RSS=0 で無効化中",
+            })
+        };
+        let record = build_inbox_record(&date, now, &path, type2_json, type4_json, rss_json);
+        let inbox_dir =
+            std::env::var("LEAD_INBOX_DIR").unwrap_or_else(|_| "returns/inbox".to_string());
+        match append_inbox_record(&inbox_dir, &date, &record) {
+            Ok(inbox_path) => {
+                out.push_str(&format!(
+                    "lead inflow JSON: `{}` へ1行追記（候補{}件{}）。\n",
+                    inbox_path,
+                    record["candidate_total"],
+                    record["missing_reason"]
+                        .as_str()
+                        .map(|r| format!("。{}", r))
+                        .unwrap_or_default()
+                ));
+            }
+            Err(e) => {
+                eprintln!("⚠️lead inflow JSON 追記失敗: {}", e);
+                out.push_str(&format!("⚠️lead inflow JSON 追記失敗: {}\n", e));
+            }
+        }
+    }
     if let Err(e) = fs::write(&path, &out) {
         eprintln!("{} 書き込み失敗: {}", path, e);
         std::process::exit(1);
@@ -1586,5 +2054,101 @@ mod tests {
             .map(|w| w.llama_name)
             .collect();
         assert_eq!(unmeasured, vec!["Abstract"]);
+    }
+
+    #[test]
+    fn rss_headlines_parse_rss2_and_atom() {
+        let rss = r#"<?xml version="1.0"?><rss><channel>
+            <title>channel title</title>
+            <item><title><![CDATA[乖離 &amp; 検証]]></title><link>https://example.com/1</link><pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate></item>
+            <item><title>linkなし</title></item>
+            <item><title>2件目 &#x1F600;</title><link>https://example.com/2</link></item>
+            </channel></rss>"#;
+        let items = parse_rss_headlines(rss, 3);
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].0, "乖離 & 検証");
+        assert_eq!(items[0].1, "https://example.com/1");
+        assert!(items[0].2.is_some());
+        assert_eq!(items[1].0, "2件目 😀");
+
+        let atom = r#"<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+            <entry><title>Atom記事</title><link rel="self" href="https://example.com/feed"/><link rel="alternate" href="https://example.com/a"/><updated>2026-12-19T00:00:00Z</updated></entry>
+            </feed>"#;
+        let items = parse_rss_headlines(atom, 3);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].1, "https://example.com/a");
+        assert_eq!(items[0].2.as_deref(), Some("2026-12-19T00:00:00Z"));
+    }
+
+    #[test]
+    fn inbox_zero_candidates_has_fixed_missing_reason_line() {
+        let type2 = serde_json::json!({
+            "status": "ok", "candidate_count": 0, "candidates": [],
+            "missing_reason": "型②候補0件: 全100プール取得成功でフィルター通過なし", "error": null,
+        });
+        let type4 = serde_json::json!({
+            "status": "partial", "candidate_count": 0, "rows": [],
+            "missing_reason": "型④候補0件: 監視7チェーン中⚠️行1件", "error": null,
+        });
+        let rss = serde_json::json!({
+            "status": "partial", "headline_count": 5, "headlines": [],
+            "errors": [{"author": "x", "error": "⚠️HTTP 500"}],
+            "missing_reason": null,
+        });
+        let record =
+            build_inbox_record("2026-12-19", 1, "digests/2026-12-19.md", type2, type4, rss);
+        assert_eq!(record["candidate_total"], 0);
+        let reason = record["missing_reason"].as_str().unwrap();
+        assert!(!reason.contains('\n'), "固定1行であること: {}", reason);
+        assert!(
+            reason.starts_with("候補0件: 型②通過0件（取得成功）"),
+            "{}",
+            reason
+        );
+        assert!(reason.contains("型④候補0件（一部⚠️あり）"), "{}", reason);
+        assert!(
+            reason.contains("RSS見出し5件（⚠️1フィード取得失敗）"),
+            "{}",
+            reason
+        );
+        // セクション側の欠損理由も warnings に⚠️付きで残る
+        assert_eq!(record["warnings"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn inbox_with_candidates_has_no_missing_reason() {
+        let type2 = serde_json::json!({
+            "status": "ok", "candidate_count": 2, "candidates": [{}, {}],
+            "missing_reason": null, "error": null,
+        });
+        let type4 = disabled_section_json("型④候補0件: LEAD_AXES=0 で無効化中");
+        let rss = serde_json::json!({
+            "status": "ok", "headline_count": 0, "headlines": [], "errors": [],
+            "missing_reason": null,
+        });
+        let record =
+            build_inbox_record("2026-12-19", 1, "digests/2026-12-19.md", type2, type4, rss);
+        assert_eq!(record["candidate_total"], 2);
+        assert!(record["missing_reason"].is_null());
+        // 無効化中セクションは⚠️警告にしない
+        assert!(record["warnings"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn inbox_append_creates_jsonl_and_appends() {
+        let dir = std::env::temp_dir().join(format!("lead-inbox-test-{}", std::process::id()));
+        let dir_str = dir.to_string_lossy().to_string();
+        let _ = fs::remove_dir_all(&dir);
+        let record = serde_json::json!({"date": "2026-12-19", "candidate_total": 0});
+        let path = append_inbox_record(&dir_str, "2026-12-19", &record).unwrap();
+        append_inbox_record(&dir_str, "2026-12-19", &record).unwrap();
+        let body = fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = body.lines().collect();
+        assert_eq!(lines.len(), 2);
+        for line in lines {
+            let parsed: Value = serde_json::from_str(line).unwrap();
+            assert_eq!(parsed["candidate_total"], 0);
+        }
+        let _ = fs::remove_dir_all(&dir);
     }
 }

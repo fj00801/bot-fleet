@@ -59,6 +59,24 @@ Relay 見積もり raw%（入金・出金・非対称・出金fill秒）を並�
   それでも失敗したら ⚠️ として残す（ゼロ・空欄で偽装しない）
 - 取得失敗はセクション/行ごとに ⚠️取得失敗と明示する。「候補なし（取得成功で0件）」とは区別する
 
+## lead inflow JSON（2026-12-19 panel 提案）
+
+ダイジェスト生成時に、型② Yields差分・型④ TVL差分・RSS見出しを
+`returns/inbox/YYYY-MM-DD.jsonl` へ1行（1実行=1 JSON）自動追記する。
+panel へ渡す材料を機械可読にするためのもので、ダイジェスト（.md）と併記される。
+
+| 項目 | 内容 |
+|---|---|
+| 出力先 | 既定 `returns/inbox/`（実行ディレクトリ相対）。`LEAD_INBOX_DIR` で変更可（PC実行時に ai-context-pack の `returns/inbox` を直接指せる）。`LEAD_INBOX=0` で止める |
+| レコード | `schema_version` / `date` / `generated_at_unix` / `digest_path` / `candidate_total`（型②+型④）/ `missing_reason` / `warnings` / `type2_yields` / `type4_bridge_tvl` / `rss` |
+| 型② | `status`（ok/error/disabled）/ `total_pools` / `candidate_count` / `candidates`（上位10件、TVL・APY内訳・変化pp） |
+| 型④ | `status`（ok/partial/disabled）/ `candidate_count` / `warning_row_count` / `rows`（全監視チェーンのTVL差分・見積もりraw・候補理由・⚠️notes） |
+| RSS | 検証済み12フィード（note 10 / Zenn 2、rss_watch.py と同じ一覧）から各3件の見出し（author/platform/title/link/published）。`LEAD_RSS=0` で止める。重複は `link` で除去する前提 |
+| 候補0件 | `missing_reason` に固定1行で欠損理由を残す（例：`候補0件: 型②通過0件（取得成功） / 型④候補0件（一部⚠️あり） / RSS見出し5件`）。取得失敗は⚠️付きで「判定不能」と区別し、0件を「新着なし」と読ませない |
+| 追記 | 同日再実行は行が増える（履歴として残す）。追記失敗はダイジェスト本文と標準エラーに⚠️明示 |
+
+注意：VM の reqwest からは外部API・RSSへ到達できず全件⚠️になる（curl では note/Zenn とも200確認済み、2026-12-19）。PC/Actions の初回実行で実値確認が必要。
+
 ## 第0関門：素性フィルター（2026-12-16 panel 改善提案）
 
 SUPERIOR / DELA のような素性不良候補を人手チェック前に機械的に足切りするため、
