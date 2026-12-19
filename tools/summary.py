@@ -26,6 +26,10 @@
   あわせて累積稼働時間の近似（runtime_h、ラウンド間隔の3倍で
   ギャップを頭打ちした合計）を併記する（panel: 日中空白の補正）。
 - 判定はしない。集計だけ。合格ラインは各 DESIGN.md が正。
+- 候補・合格は「行数」。エピソード数・銘柄数・1日あたり回数とは別物で、
+  行数をそのまま合格回数と読まない（exp-008 の合格499行のような水増し防止）。
+  日別内訳は qualified_by_jst_day、exp-007 の両レグ実測分は
+  qualified_with_roundtrip_exec に分けて出す（旧版 qualified と混ぜない）。
 """
 
 from __future__ import annotations
@@ -106,6 +110,7 @@ CONFIG: dict[str, dict] = {
 SUMMARY_FIELDS = [
     "experiment", "status", "files", "rows", "first_ts_jst", "last_ts_jst",
     "runtime_h", "candidate_count", "qualified_count", "episode_count",
+    "qualified_by_jst_day", "qualified_with_roundtrip_exec",
     "max_net_pct", "max_net_at_jst", "max_net_key",
     "same_value_rate_pct", "same_value_basis",
     "error_rate_pct", "skipped_rate_pct", "malformed_rows",
@@ -168,6 +173,8 @@ class ExpSummary:
     candidate_count: int | None = None
     qualified_count: int | None = None
     episode_count: int | None = None
+    qualified_by_jst_day: dict[str, int] = field(default_factory=dict)
+    qualified_with_roundtrip_exec: int | None = None
     max_net_pct: float | None = None
     max_net_ts: float | None = None
     max_net_key: str = ""
@@ -218,6 +225,11 @@ class ExpSummary:
                                else self.qualified_count,
             "episode_count": "" if self.episode_count is None
                              else self.episode_count,
+            "qualified_by_jst_day": ";".join(
+                f"{d}:{n}" for d, n in sorted(self.qualified_by_jst_day.items())),
+            "qualified_with_roundtrip_exec":
+                "" if self.qualified_with_roundtrip_exec is None
+                else self.qualified_with_roundtrip_exec,
             "max_net_pct": num(self.max_net_pct),
             "max_net_at_jst": ts_str(self.max_net_ts),
             "max_net_key": self.max_net_key,
@@ -308,6 +320,15 @@ def summarize_experiment(exp_dir: Path, today: date) -> ExpSummary:
             if hit is not None:
                 qualified_seen = True
                 qualified += int(hit)
+                if hit:
+                    day = datetime.fromtimestamp(ts, JST).date().isoformat()
+                    summary.qualified_by_jst_day[day] = \
+                        summary.qualified_by_jst_day.get(day, 0) + 1
+                    if "roundtrip_exec_net_pct" in row:
+                        if summary.qualified_with_roundtrip_exec is None:
+                            summary.qualified_with_roundtrip_exec = 0
+                        if parse_float(row.get("roundtrip_exec_net_pct")) is not None:
+                            summary.qualified_with_roundtrip_exec += 1
             if "is_episode" in row:
                 episode_seen = True
                 episodes += int(is_one(row.get("is_episode")))
@@ -402,8 +423,13 @@ def format_digest(summaries: list[ExpSummary], show_all: bool) -> str:
         remain = "-" if s.fail_fast_remaining_days is None \
             else f"{s.fail_fast_remaining_days}日"
         warn = " ⚠️" if s.rows == 0 and s.status != "ended" else ""
+        extra = ""
+        if s.episode_count is not None:
+            extra += f" エピソード{s.episode_count}"
+        if s.qualified_with_roundtrip_exec is not None:
+            extra += f" 両レグ実測合格{s.qualified_with_roundtrip_exec}行"
         lines.append(
-            f"{s.experiment}: 候補{cand} 合格{qual} 最大net {max_net} "
+            f"{s.experiment}: 候補{cand}行 合格{qual}行{extra} 最大net {max_net} "
             f"同値率{same} エラー率{err} FailFast残{remain} "
             f"({s.rows}行){warn}"
         )

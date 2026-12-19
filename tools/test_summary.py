@@ -53,6 +53,27 @@ class TestSummary(unittest.TestCase):
         self.assertEqual(s.fail_fast_remaining_days, 1)
         self.assertTrue(s.is_exception())
 
+    def test_qualified_rows_split_by_day_and_both_legs(self):
+        # 旧版 qualified（roundtrip列なし）と最終版（両レグ実測あり）を混ぜない。
+        # 行数は合格回数ではないので、日別内訳と両レグ実測分を分けて出す。
+        exp = make_exp(self.root, "007-sonic-unichain-pool-gap",
+            "timestamp,target,net_pct,persist_60s_net_pct,qualified,error\n"
+            "1797600060,unichain-hype-usdc-v4,0.5000,0.4500,1,\n")
+        (exp / "data" / "run-2.csv").write_text(
+            "timestamp,target,net_pct,persist_60s_net_pct,"
+            "roundtrip_exec_net_pct,qualified,error\n"
+            "1797686460,unichain-hype-usdc-v4,0.5000,0.4500,0.4600,1,\n"
+            "1797686520,unichain-hype-usdc-v4,0.5000,0.4500,,1,\n",
+            encoding="utf-8")
+        s = S.summarize_experiment(exp, self.today)
+        self.assertEqual(s.qualified_count, 3)  # 合計は行数
+        self.assertEqual(sum(s.qualified_by_jst_day.values()), 3)
+        self.assertEqual(len(s.qualified_by_jst_day), 2)  # 日をまたぐ
+        self.assertEqual(s.qualified_with_roundtrip_exec, 1)  # 両レグ実測は1行だけ
+        digest = S.format_digest([s], show_all=True)
+        self.assertIn("合格3行", digest)
+        self.assertIn("両レグ実測合格1行", digest)
+
     def test_010_skipped_excluded_from_error_rate(self):
         csv_text = (
             "timestamp,provider,from_chain,to_chain,roundtrip_best_net_pct,"
