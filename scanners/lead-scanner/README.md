@@ -10,6 +10,55 @@ GeckoTerminal 無料 API で solana / base / arbitrum の新規プールを1日1
 - 実行：`cargo run`（DIGEST_DATE=YYYY-MM-DD で日付指定可）。Actions では1日1回
 - 読み取り専用・dry-run。鍵・ウォレット・発注コードなし
 
+## 探索軸拡張：型②④（2026-12-19 panel 手動拡張）
+
+2026-12-11〜16 の通過27件が全て型①（新規ローンチ）で型②③④を拾えなかったため、
+ダイジェスト末尾に2セクションを追加した。`LEAD_AXES=0` で止められる。
+`AXES_ONLY=1` は型①を止めて軸だけ回す（動作確認用）。
+
+### 型② インセンティブ乖離（DefiLlama Yields 報酬APY急変）
+
+`yields.llama.fi/pools`（鍵なし、全プール一括）から、報酬APYが主役で
+1日に大きく動いたプールを拾う。急上昇はインセンティブ開始直後、
+急低下はインセンティブ終了・退出圧力の候補。
+
+| フィルター | 閾値 |
+|---|---|
+| TVL | $100k以上 |
+| 報酬APY（apyReward） | 5%以上 |
+| APY | 1000%以下（突出値はデータ異常が多い） |
+| outlier | 除外 |
+| \|APY変化1日（apyPct1D）\| | 10pp以上（pp = パーセントポイント差、chart 実測で確認） |
+
+2026-12-19 実測：全15,514プール中通過10件（例：Solana reflect-tranches PRIME
+報酬67.7%・1日+61.9pp、Avalanche blackhole-clmm USDT-USDC 報酬8.6%・1日−38.2pp）。
+
+### 型④ ブリッジ遅延（新興L2 TVL急変 + Relay 出金非対称）
+
+監視リスト7チェーン（Abstract / Ink / Monad / Plasma / Soneium / Katana / Unichain。
+panel が新チェーンを挙げたら `BRIDGE_WATCHLIST` へ手動追加）について、
+DefiLlama `historicalChainTvl` の TVL 1日/7日変化と、Base⇔新興 $65 の
+Relay 見積もり raw%（入金・出金・非対称・出金fill秒）を並べる。
+
+| 候補判定 | 閾値 |
+|---|---|
+| \|TVL1日変化\| | 10%以上 |
+| \|TVL7日変化\| | 20%以上 |
+| 出金raw（新興→Base） | −0.25%以下（exp-012 候補帯と同じ） |
+| 非対称（入金raw − 出金raw） | 0.20pp以上 |
+
+留保・設計上の注意：
+
+- 公式ブリッジの出金遅延そのもの（challenge period 等）は未測定。
+  見積もり目減りと fill 時間が代理指標。DefiLlama bridges API は
+  2026-12-19 実測で 503（Site not available）のためブリッジ出来高は使っていない
+- Abstract は Relay 未対応（/chains に無い）ため見積もりは ⚠️未測定と明示し、
+  TVL急変だけを見る。Soneium は USDC.e（bridged）、Katana は Vault Bridge USDC
+- TVL直近7点が完全一致したら ⚠️TVL停滞（更新遅れ）と明示し、変化0%と誤読させない
+- Relay 429 対策：呼び出し間隔10秒＋429時は20秒待って1回再試行。
+  それでも失敗したら ⚠️ として残す（ゼロ・空欄で偽装しない）
+- 取得失敗はセクション/行ごとに ⚠️取得失敗と明示する。「候補なし（取得成功で0件）」とは区別する
+
 ## 第0関門：素性フィルター（2026-12-16 panel 改善提案）
 
 SUPERIOR / DELA のような素性不良候補を人手チェック前に機械的に足切りするため、
