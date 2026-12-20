@@ -184,6 +184,9 @@ CONFIG: dict[str, dict] = {
     "029": dict(net_cols=["roundtrip_net_pct"], candidate=("col","candidate"), qualified=("col","qualified"), key_cols=["slug","outcome"], interval_sec=300, days=7),
     "030": dict(net_cols=["roundtrip_net_pct"], candidate=("col","candidate"), qualified=("col","qualified"), key_cols=["network","pool_address","direction"], interval_sec=60, days=7),
     "031": dict(net_cols=["roundtrip_net_pct"], candidate=("col","candidate"), qualified=("col","qualified"), key_cols=["target","direction"], interval_sec=60, days=7),
+    "032": dict(net_cols=["roundtrip_net_pct"], candidate=("col","candidate"), qualified=("col","qualified"), key_cols=["target","event_label"], interval_sec=300, days=28),
+    "033": dict(net_cols=["roundtrip_net_pct"], candidate=("col","candidate"), qualified=("col","qualified"), key_cols=["target","direction"], interval_sec=300, days=14),
+    "034": dict(notional_usd=65, net_cols=["roundtrip_net_pct"], candidate=("col","candidate"), qualified=("col","qualified"), key_cols=["exchange","symbol"], interval_sec=60, days=30),
 }
 
 SUMMARY_FIELDS = [

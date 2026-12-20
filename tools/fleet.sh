@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fleet.sh — bot-fleet 25機（exp-017はゲート未通過のため対象外）を1コマンドで一括起動/停止するスクリプト
+# fleet.sh — bot-fleet 28機（exp-017はゲート未通過のため対象外）を1コマンドで一括起動/停止するスクリプト
 #
 # Cursor を閉じても測定プロセスは生き残る（nohup + バックグラウンド）。
 # Cursor 再起動後はこのスクリプト1回で全機復旧できる。
@@ -31,7 +31,7 @@ PID_DIR="$STATE_DIR/pid"
 LOG_DIR="$STATE_DIR/log"
 DRY_RUN="${FLEET_DRY_RUN:-0}"
 
-# 測定中の25機（017は素性確認ゲート通過後に追加）: "番号 ディレクトリ バイナリ名"
+# 測定中の28機（017は素性確認ゲート通過後に追加）: "番号 ディレクトリ バイナリ名"
 FLEET=(
   "002 002-cex-gap cex-gap"
   "004 004-tokenized-equities-weekend tokenized-equities-weekend"
@@ -58,6 +58,9 @@ FLEET=(
   "029 029-prediction-market-settlement prediction-market-settlement"
   "030 030-price-crack-expansion price-crack-expansion"
   "031 031-bridged-asset-misalignment bridged-asset-misalignment"
+  "032 032-lst-lrt-points-end-discount lst-lrt-points-end-discount"
+  "033 033-canonical-bridge-queue-peg-gap canonical-bridge-queue-peg-gap"
+  "034 034-cex-maintenance-perp-spot-basis cex-maintenance-perp-spot-basis"
 )
 
 # .fleet/env があれば読む（FRIDAY_CLOSE_USD 等）
