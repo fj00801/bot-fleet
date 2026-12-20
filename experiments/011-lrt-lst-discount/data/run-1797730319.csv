@@ -1,0 +1,12 @@
+timestamp,pair,chain,network,ref_eth_usd,ref_lst_usd,ref_rate_eth,start_weth,lst_amount,implied_rate_eth,raw_spread_pct,entry_net_pct,back_weth,gas_buy_usd,gas_sell_usd,gas_usd,net_discount_pct,qualified,sustained_min,error
+1797730319,eth-weeth,ethereum,1,1562.15,1734.52,1.110344,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,eth-ezeth,ethereum,1,1562.15,1687.51,1.080250,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,eth-rseth,ethereum,1,1562.15,1648.96,1.055572,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,arb-weeth,arbitrum,42161,1562.15,1734.52,1.110344,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,arb-ezeth,arbitrum,42161,1562.15,1687.51,1.080250,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,arb-rseth,arbitrum,42161,1562.15,1648.96,1.055572,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,base-weeth,base,8453,1562.15,1734.52,1.110344,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,base-ezeth,base,8453,1562.15,1687.51,1.080250,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,eth-wsteth,ethereum,1,1562.15,1955.23,1.251626,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,arb-wsteth,arbitrum,42161,1562.15,1955.23,1.251626,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests
+1797730319,base-wsteth,base,8453,1562.15,1955.23,1.251626,0.04160932,,,,,,,,,,0,,buy quote: http 429 Too Many Requests

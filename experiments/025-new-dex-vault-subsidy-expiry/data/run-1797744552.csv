@@ -1,0 +1,523 @@
+timestamp,round,network,dex_id,venue_kind,venue_match,venue_listed_age_days,pool_address,pool_name,pool_age_days,subsidy_phase,minutes_since_subsidy_end,in_subsidy_expiry_window,asset_symbol,asset_address,quote_symbol,target_price_usd,reference_pool_address,reference_dex_id,reference_price_usd,target_reserve_usd,reference_reserve_usd,target_volume_h24_usd,target_txns_h24,target_fee_pct,target_fee_known,reference_fee_pct,reference_fee_known,raw_gap_pct,raw_spread_pct,fee_cost_pct,impact_cost_pct,gas_usd_2tx,gas_pct,cost_pct,direction,roundtrip_net_pct,candidate,qualified,is_episode,episode_id,sanity_ok,source_type,error,warn
+1797744552,1,arbitrum,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt arbitrum/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797744552,1,base,aero-slipstream-base,,,,0x4760b87bd7d5babeab498987b94541f00ce8f04d,GEN / USDC 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797744552,1,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797744552,1,base,uniswap-v4-base,,,,0x18d6abdcafc963701e5336068d6e2f1ed2baf53af89726bcb1a37dedb1cec75c,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797744852,2,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797744852,2,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797744852,2,base,uniswap-v4-base,,,,0x1640714bc8ae19bb35db2c6b09adf96c8c4899ed3f04009a41a92508bb515aec,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745152,3,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797745152,3,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745152,3,base,uniswap-v4-base,,,,0x1640714bc8ae19bb35db2c6b09adf96c8c4899ed3f04009a41a92508bb515aec,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745152,3,base,uniswap-v4-base,,,,0x4a456191c81f8f172f8869e9b4ce186f3af26b8fe2e8b12e94e4513252a9ce48,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745452,4,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797745452,4,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745452,4,base,uniswap-v4-base,,,,0x7860aa7c147958e06bd8f679c2184b8f574b3c7d7f70502cb21cee8ef635274a,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745452,4,base,uniswap-v4-base,,,,0x516e3e955f52a59823ba353ac0787c7995985209b4f4e717e71ad2a4ed01868c,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745752,5,arbitrum,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt arbitrum/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797745752,5,base,aero-slipstream-base,,,,0x4760b87bd7d5babeab498987b94541f00ce8f04d,GEN / USDC 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745752,5,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745752,5,base,uniswap-v4-base,,,,0x9edffaab86152f2f01cdea10c6cb874b7f2f2bb9f13972012af57c12ae255ab1,fibonacci / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797745752,5,base,uniswap-v4-base,,,,0x5aa6640073ff25f8e1e7b8ec6d59a545c648443c5b48c1222eb0d167020cc92a,fibonacci / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746052,6,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797746052,6,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746052,6,base,uniswap-v4-base,,,,0xbf0b8573eee2ecc18a1dc0095b3a848deb37ddc12699a297d09190bbab2efa51,fibonacci / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746352,7,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797746352,7,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746352,7,base,uniswap-v4-base,,,,0xf489fa5d3edc9f2960280c798fbccb92e76d6ccbc6698b735bbdc66b908a1bd1,LAMPORT / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746652,8,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797746652,8,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746652,8,base,uniswap-v4-base,,,,0x4b7c79fe5ba33003a487753a93858504c646b43f143d69f322a7137ffd8cd779,fibonacci / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746952,9,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797746952,9,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746952,9,base,uniswap-v4-base,,,,0x91a7de836263d896334ea7d9fe59cac2cf760ffd05c7d6f01502c04489ba4f65,fibonacci / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797746952,9,base,uniswap-v4-base,,,,0xafa694ef7847419155d84cd1bf1ecdd7d8455aa9a645af02979ab85e76d7fe59,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797747252,10,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797747252,10,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797747252,10,base,uniswap-v4-base,,,,0x91a7de836263d896334ea7d9fe59cac2cf760ffd05c7d6f01502c04489ba4f65,fibonacci / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797747252,10,base,uniswap-v4-base,,,,0xf60323201c18a98279089c5b9aa2386224016d16149c1ca6722700fbaf2aa766,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797747552,11,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797747552,11,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797747852,12,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797747852,12,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797748152,13,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797748152,13,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797748152,13,base,uniswap-v4-base,,,,0x374caa3f59ce8c42038463c00a5b2506017c338f53082d4091a6272befe1daa9,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797748452,14,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797748452,14,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797748752,15,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797748752,15,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797749052,16,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797749052,16,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797749352,17,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797749352,17,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797749652,18,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797749652,18,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797749952,19,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797749952,19,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797750252,20,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797750252,20,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797750552,21,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797750552,21,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797750852,22,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797750852,22,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797751152,23,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797751152,23,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797751452,24,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797751452,24,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797751752,25,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797751752,25,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797751752,25,base,uniswap-v4-base,,,,0xc2f78100cedfba4543db900bc25fe4698a8cdb9691ff186ad370b2d8e74fd9b5,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797752052,26,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797752052,26,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797752352,27,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797752352,27,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797752652,28,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797752652,28,base,uniswap-v4-base,,,,0xc47041036d72dddde5148dd5e1374861451e313581602b047cc96e78a11ecbaf,RENTR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797752952,29,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797752952,29,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797753252,30,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797753252,30,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797753552,31,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797753552,31,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797753852,32,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797753852,32,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797753852,32,base,uniswap-v4-base,,,,0x5e4b6decdf1d9997fa826bfb8d35996d6ff359931388e1602e36b8e87fd7f725,Michu / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797753852,32,base,uniswap-v4-base,,,,0xc047e1b309e043dea8ef54fa74f007b77e4664199f669c4a3393983af34a92bd,Michu / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797753852,32,base,uniswap-v4-base,,,,0xf0299b1aa462e6a5dc09581f2732eef366a316731cf140bd9a8f56f41769eb45,RENTR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797754152,33,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797754152,33,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797754452,34,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797754452,34,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797754452,34,base,uniswap-v4-base,,,,0x76ad433a227dc7ce208012aba6ad048f9ea680032e328163aad8cb876fd0867b,RENTR / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797754452,34,base,uniswap-v4-base,,,,0xe2b92d6a81ae3ba3fbcf327e54018e512f035ff22f5575fd90c19c749927b3b3,RENTR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797754452,34,base,uniswap-v4-base,,,,0x947687f67b2fbd2e4110d6748c74d909cd6fb23d1934fb29c412718930a8691b,RENTR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797754752,35,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797754752,35,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797755052,36,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797755052,36,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797755352,37,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797755352,37,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797755652,38,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797755652,38,base,uniswap-v4-base,,,,0x07b2df000936a3bfc237fd45f5d52ce6b4ad1debba3bdf25b8dac1e3aea91ea6,SixM / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797755652,38,base,uniswap-v4-base,,,,0xf004a96b47d1a8e0d113b009ffe81a64ac872e0c8c52971f54f03351c38a48a9,SixM / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797755952,39,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797755952,39,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797756252,40,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797756252,40,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797756252,40,base,uniswap-v4-base,,,,0x2df9eea657b724d3bc25bd1d424b8a5b9a66263e02122ad240e188c1abd0bc31,H&amp;I / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797756252,40,base,uniswap-v4-base,,,,0xd3f39c6847795997b45cf61b20f55ed4dc252e649a467367126ffef92db8000b,INFRABOTIC / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797756552,41,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797756552,41,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797756552,41,base,uniswap-v4-base,,,,0x2df9eea657b724d3bc25bd1d424b8a5b9a66263e02122ad240e188c1abd0bc31,H&amp;I / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797756552,41,base,uniswap-v4-base,,,,0x476b3e3747c68b0e3951e0dffee3ab09e2025f53523bd066a56834f77c9ad15e,ROBO / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797756552,41,base,uniswap-v4-base,,,,0xd3f39c6847795997b45cf61b20f55ed4dc252e649a467367126ffef92db8000b,INFRABOTIC / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797756852,42,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797756852,42,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797757152,43,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797757152,43,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797757452,44,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797757452,44,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797757752,45,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797757752,45,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797758052,46,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797758052,46,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797758352,47,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797758352,47,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797758352,47,base,uniswap-v4-base,,,,0x8ba747ed44ef6869bf644aed593a522b11d893f6b3f8ef907479a6bf1d59f42c,Z3R0 / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797758652,48,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797758652,48,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797758652,48,base,uniswap-v4-base,,,,0x70466533d60e852b61005a1adb8794699503ea8d158e87b723990de4d217cfa4,Z3R0 / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797758952,49,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797758952,49,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797759252,50,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797759252,50,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797759552,51,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797759552,51,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797759852,52,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797759852,52,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797759852,52,base,uniswap-v4-base,,,,0xf0f92a92ac456ae3bc5c18c8c4b9729eba6a4ace9986bd7ef679a8eda149c81e,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797760152,53,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797760152,53,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797760452,54,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797760452,54,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797760752,55,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797760752,55,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797761052,56,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797761052,56,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797761352,57,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797761352,57,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797761652,58,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797761652,58,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797761952,59,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797761952,59,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797762252,60,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797762252,60,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797762552,61,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797762552,61,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797762852,62,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797762852,62,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797763152,63,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797763152,63,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797763452,64,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797763452,64,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797763752,65,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797763752,65,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797764052,66,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797764052,66,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797764352,67,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797764352,67,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797764652,68,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797764652,68,base,uniswap-v4-base,,,,0x7243aea3d26e2bd51c2bdcfa66afebabdf91e88629140cd5d7d981c86cdd2e10,Glopsicle / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797764652,68,base,uniswap-v4-base,,,,0x93e39c1195d75b6ee35dc5788cf1ef89766c07046b2c4946f47fba2adead886c,Dariolong / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797764652,68,base,uniswap-v4-base,,,,0xba780b1ddb201f164c182768498cb8755cb5b6d4823ff302c44ddc48b54353cb,Dariolong / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797764952,69,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797764952,69,base,uniswap-v4-base,,,,0x93e39c1195d75b6ee35dc5788cf1ef89766c07046b2c4946f47fba2adead886c,Dariolong / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797764952,69,base,uniswap-v4-base,,,,0xba780b1ddb201f164c182768498cb8755cb5b6d4823ff302c44ddc48b54353cb,Dariolong / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797765252,70,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797765252,70,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797765552,71,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797765552,71,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797765852,72,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797765852,72,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797766152,73,arbitrum,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt arbitrum/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797766152,73,base,aero-slipstream-base,,,,0x4760b87bd7d5babeab498987b94541f00ce8f04d,GEN / USDC 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797766152,73,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797766452,74,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797766452,74,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797766452,74,base,uniswap-v4-base,,,,0x517061ec07e1e16c3dfb5e8da557d600101ada5367b0e1289235933a59dc1c3c,FuckDario / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797766752,75,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797766752,75,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797767052,76,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797767052,76,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797767352,77,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797767352,77,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797767652,78,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797767652,78,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797767952,79,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797767952,79,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797768252,80,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797768252,80,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797768552,81,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797768552,81,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797768852,82,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797768852,82,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797769152,83,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797769152,83,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797769452,84,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797769452,84,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797769752,85,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797769752,85,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797769752,85,base,uniswap-v4-base,,,,0x7669f79043a4748f73f4fd452e9b66970886e097f0e31cac6cc047c1e96b46c7,MUSK1000 / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797770052,86,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797770052,86,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797770352,87,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797770352,87,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797770652,88,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797770652,88,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797770952,89,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797770952,89,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797771252,90,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797771252,90,base,uniswap-v4-base,,,,0x979283b2b187379aac278ecc2780e78785f8cdce7f6f3f9751b5e1418eb46ad5,RLHF / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797771252,90,base,uniswap-v4-base,,,,0x3ab0b24168bf2821816a6822298caf06667ba5e071b5a4bf8c3886e0c9dcf200,MUSK1000 / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797771252,90,base,uniswap-v4-base,,,,0x2de678be0ec6db6672c8da2dbe469af158fa1fdf642a5fe5141fa85a00d1ef9c,MUSK1000 / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797771552,91,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797771552,91,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797771552,91,base,uniswap-v4-base,,,,0x3ab0b24168bf2821816a6822298caf06667ba5e071b5a4bf8c3886e0c9dcf200,MUSK1000 / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797771552,91,base,uniswap-v4-base,,,,0xaa5b334e0ba0bdfdbad77f93885da79e5a4733195b97e5f6cd619588d24f787f,MUSK1000 / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797771852,92,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797771852,92,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797772152,93,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797772152,93,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797772452,94,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797772452,94,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797772752,95,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797772752,95,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797773052,96,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797773052,96,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797773352,97,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797773352,97,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797773652,98,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797773652,98,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797773952,99,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797773952,99,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797774252,100,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797774252,100,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797774552,101,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797774552,101,base,uniswap-v4-base,,,,0x3a9eb0fec1ae9a4144c5f1e951961a9ddeb5e2c176fdaffabe07de89b3c2b792,BOB / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797774852,102,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797774852,102,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797775152,103,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797775152,103,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797775452,104,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797775452,104,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797775752,105,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797775752,105,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797775752,105,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776052,106,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797776052,106,base,uniswap-v4-base,,,,0x6adc0fdc22805b658a6dcd29af96798d05c63034f72e20b1dd31de9b1537a797,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776052,106,base,uniswap-v4-base,,,,0x14014869c558abc717544e53f722a1d2a7a5f4b9f41c2319cd942b7582c24369,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776352,107,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797776352,107,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776352,107,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776352,107,base,uniswap-v4-base,,,,0x14014869c558abc717544e53f722a1d2a7a5f4b9f41c2319cd942b7582c24369,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776652,108,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797776652,108,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776652,108,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797776952,109,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797776952,109,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797777252,110,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797777252,110,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797777552,111,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797777552,111,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797777852,112,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797777852,112,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797778152,113,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797778152,113,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797778452,114,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797778452,114,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797778752,115,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797778752,115,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797778752,115,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797778752,115,base,uniswap-v4-base,,,,0x29107d7466a7e135e113052f9d3d37cfcbf9c68880632048266cf47b6f524df7,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797778752,115,base,uniswap-v4-base,,,,0x88543f7604623074517582af56fcdacd03ce2bdeb27125ea0296b68b8759d8ab,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797779052,116,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797779052,116,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797779352,117,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797779352,117,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797779652,118,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797779652,118,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797779952,119,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797779952,119,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797779952,119,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780252,120,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797780252,120,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780252,120,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780252,120,base,uniswap-v4-base,,,,0x432731b1c8e8a89f7269c0435405136e2998304b8891aa54ccec1899a189cb81,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780552,121,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797780552,121,base,uniswap-v4-base,,,,0xebc1bf633dc268cf9b9f8a4eb3c5ab4596bacae4e2835c61c199a3a466ea2fe0,Surplus / WETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780552,121,base,uniswap-v4-base,,,,0xe3c36fdacfdb9084825f6034c4685769a217f8e18dd8c0f855ea4cc4198d51b6,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780852,122,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797780852,122,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780852,122,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780852,122,base,uniswap-v4-base,,,,0xebc1bf633dc268cf9b9f8a4eb3c5ab4596bacae4e2835c61c199a3a466ea2fe0,Surplus / WETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780852,122,base,uniswap-v4-base,,,,0x13a289ae40aba0cf26606cf22b8a3bca772f5388ec6a019e7e0fc65a109aed6a,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797780852,122,base,uniswap-v4-base,,,,0x565daed1f6554d3c71e502dae779a9435b74beebd90ced8cef2373db2ff66a38,FRT / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781152,123,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797781152,123,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797781452,124,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797781452,124,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781452,124,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781452,124,base,uniswap-v4-base,,,,0xd167c34042a0e86cf772c9a7da2274a1bf4c977ddc80a34de3af021bc597a8f2,NoThanks / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781452,124,base,uniswap-v4-base,,,,0x9de42252226b7b5587164a7a3e93f842d67caca69e2c2c7a42f5ee0a857cce25,NoThanks / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781452,124,base,uniswap-v4-base,,,,0xacd8fbaa5be167dd0d96abdad12f59fb3090e78d4d27a5a21c076d86de9805e0,VDINO / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781452,124,base,uniswap-v4-base,,,,0xeb0ae0438ce1ac9ccf4a820faf618611df3f763ef1443d1f25f2e6524e326ecf,KIN3TIQ / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781752,125,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797781752,125,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781752,125,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797781752,125,base,uniswap-v4-base,,,,0xdab7cb50bf15042b50ed7be6a88898818c3f00e879f739b9c04540c2b3f04609,V / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797782052,126,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797782052,126,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797782352,127,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797782352,127,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797782652,128,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797782652,128,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797782952,129,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797782952,129,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797783252,130,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797783252,130,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797783552,131,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797783552,131,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797783852,132,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797783852,132,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797784152,133,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797784152,133,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797784452,134,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797784452,134,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797784752,135,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797784752,135,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797785052,136,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797785052,136,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797785352,137,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797785352,137,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797785352,137,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797785652,138,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797785652,138,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797785952,139,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797785952,139,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797785952,139,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797786252,140,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797786252,140,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797786552,141,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797786552,141,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797786852,142,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797786852,142,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797787152,143,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797787152,143,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797787452,144,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797787452,144,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797787752,145,arbitrum,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt arbitrum/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797787752,145,base,aero-slipstream-base,,,,0x4760b87bd7d5babeab498987b94541f00ce8f04d,GEN / USDC 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797787752,145,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797787752,145,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797788052,146,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797788052,146,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797788352,147,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797788352,147,base,uniswap-v4-base,,,,0x76c0c99a6689cc5c737b7fa0b3b345ebffa2e102720c83acd3ce34de7e88c445,NISEAI / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797788652,148,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797788652,148,base,uniswap-v4-base,,,,0x76c0c99a6689cc5c737b7fa0b3b345ebffa2e102720c83acd3ce34de7e88c445,NISEAI / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797788652,148,base,uniswap-v4-base,,,,0x9a25fa5ad3ad1d827d51120ac4a3d2ee77b70100a10431642b3321e739b1c60d,Human / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797788652,148,base,uniswap-v4-base,,,,0x47b4ccb4836904305b80be1fd474fafff4fdb308b5dff37b0d31ec94a4d3dacf,Human / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797788952,149,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797788952,149,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797789252,150,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797789252,150,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797789552,151,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797789552,151,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797789852,152,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797789852,152,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797790152,153,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797790152,153,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797790452,154,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797790452,154,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797790752,155,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797790752,155,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797791052,156,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797791052,156,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797791352,157,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797791352,157,base,uniswap-v4-base,,,,0xa7c01aa2278182eb941f271f6cb5e4a284e292b96473c654d8f2862a3ec2c389,Flywheel / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797791652,158,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797791652,158,base,uniswap-v4-base,,,,0x93c21db0eaa31109c0c560417ebc4e55a69aed02d2eeb7d8035cfd0de4524c48,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797791652,158,base,uniswap-v4-base,,,,0x4c3713bdda3ad95238c7d919e6371621f4700e4ceae4e5f3dcad97adb080381d,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797791952,159,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797791952,159,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797792252,160,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797792252,160,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797792552,161,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797792552,161,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797792852,162,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797792852,162,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797793152,163,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797793152,163,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797793452,164,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797793452,164,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797793752,165,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797793752,165,base,uniswap-v4-base,,,,0x21c0fd2d263e1d89aeadc6030cd22499acd3d2e35c591fe9dac0d50b9c9ae120,INSTAR / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797794052,166,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797794052,166,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797794352,167,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797794352,167,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797794652,168,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797794652,168,base,uniswap-v4-base,,,,0x1dd6b241901b600870efb9050da4f839963ac023ad738dd8cd083d5d4b2a79a2,Lip Motion / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797794652,168,base,uniswap-v4-base,,,,0x0f1edd3b24a2ac89cd0781cdddef55a437819a5405b02ea0b0453d0e7a9d016a,Lip Motion / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797794952,169,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797794952,169,base,uniswap-v4-base,,,,0xe0bd76f1298150719d9025ca48572c7632dfa2fb4e240d7d1da0a6f9668211a7,Lip Motion / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797795252,170,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797795252,170,base,uniswap-v4-base,,,,0x5622424a4e6d165dbf258c9e39c4ee179a5cd3c7d6533d148a24d65bfdd710e8,π / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797795252,170,base,uniswap-v4-base,,,,0xbf02a2675f6470f36b9abc62253f525583f31f422f4193f6e9008f36a9be15e3,CATMAN / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797795552,171,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797795552,171,base,uniswap-v4-base,,,,0x7b24a2946efcfae2e041bc007f050294f648954926052b9a817902596d7ca5ba,heron / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797795852,172,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797795852,172,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797796152,173,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797796152,173,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797796452,174,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797796452,174,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797796452,174,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797796752,175,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797796752,175,base,uniswap-v4-base,,,,0x55f6fed12d834d51321539dcfd6b7430589ca57fdb4e477c7d7423722c32c0ef,ERA / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797796752,175,base,uniswap-v4-base,,,,0x50157dd9b956c75d28a1b94840c681db26843b9789821229640cf86a381f9857,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797796752,175,base,uniswap-v4-base,,,,0xb3475e96e98cd9358a9eff3c3697ae57e7ed876c44492fdeedb5447d9703b21a,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797796752,175,base,uniswap-v4-base,,,,0xe35575c101443749433ef0a5d86adcdf7241e3642272fdddf287d87551adac99,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797052,176,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797797052,176,base,uniswap-v4-base,,,,0xe24de1aba2870fe65968ab9abe5a632e7d498e2e15211421407a39fd3ab30dea,SVAG / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797052,176,base,uniswap-v4-base,,,,0xe35575c101443749433ef0a5d86adcdf7241e3642272fdddf287d87551adac99,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797052,176,base,uniswap-v4-base,,,,0x257fd32d496ee9d528d8c967314aee8c3eae7f3e41cae717fc2d431ad9791d23,ERA / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797052,176,base,uniswap-v4-base,,,,0x0b621b3e9f56eeba2f4d534389657c932ace1258881ad1039f7115dbe32585bd,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797052,176,base,uniswap-v4-base,,,,0xc20bce6b32cebd9b5a4908630eba7d9dab797d48e5aa31c99a6875e933d22bfa,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797352,177,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797797352,177,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797352,177,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797352,177,base,uniswap-v4-base,,,,0x257fd32d496ee9d528d8c967314aee8c3eae7f3e41cae717fc2d431ad9791d23,ERA / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797652,178,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797797652,178,base,uniswap-v4-base,,,,0x462816afb8cf38a74486dd314bc37c1a73e551b99ca15368fb386420a1b9c245,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797952,179,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797797952,179,base,uniswap-v4-base,,,,0x65e59da75b4292641181a040a63443eb712de218fe29e44a36bbce0ef1112ffd,SVAG / ETH 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797952,179,base,uniswap-v4-base,,,,0x462816afb8cf38a74486dd314bc37c1a73e551b99ca15368fb386420a1b9c245,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797797952,179,base,uniswap-v4-base,,,,0x5891088e6b2f63d4810a612ec0253e750832b65334983828b5081627f5216892,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797798252,180,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797798252,180,base,uniswap-v4-base,,,,0x5891088e6b2f63d4810a612ec0253e750832b65334983828b5081627f5216892,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797798252,180,base,uniswap-v4-base,,,,0x8143ccfe47eaed73dd504dcf399859ee1a46e9915b25f93abc4195d5033db02d,FASTERMP / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797798552,181,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797798552,181,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797798852,182,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797798852,182,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797799152,183,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797799152,183,base,uniswap-v4-base,,,,0xe2ae1226d520e40a286996d28933a01b22b04240d72ccc269bd0f10fa98d3cdb,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797799152,183,base,uniswap-v4-base,,,,0xcfdf8e8d65a56d36d9120eb33378bf768124f7bedf7b4ffa08c287d597aaaf24,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797799152,183,base,uniswap-v4-base,,,,0x07c6c044938236849df7ab431d00e74e386c69f02825f2a1715160d093c1afd5,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797799453,184,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797799453,184,base,uniswap-v4-base,,,,0x03d8688084be2372e5c25166032719d512356c546f930f12f53de400338c48c4,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797799753,185,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797799753,185,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797800053,186,arbitrum,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt arbitrum/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797800053,186,base,aero-slipstream-base,,,,0x4760b87bd7d5babeab498987b94541f00ce8f04d,GEN / USDC 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797800053,186,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797800053,186,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797800053,186,base,uniswap-v4-base,,,,0x6240cd4f64b7f6b8ab2b27807047e84dae6dc6a03fc14e471b3f1d4770e6c85b,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797800353,187,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797800353,187,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797800653,188,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797800653,188,base,uniswap-v4-base,,,,0x50f0e34aa3fe0febacbc1e5c0191ab23a0208f62de15a936a2b40ad19fbcaaad,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797800653,188,base,uniswap-v4-base,,,,0xfbfd9f2188d112b820d9c33708bf8a7c7be9eb79dc11ee1182b2f1909c262b61,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797800953,189,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797800953,189,base,uniswap-v4-base,,,,0xfbfd9f2188d112b820d9c33708bf8a7c7be9eb79dc11ee1182b2f1909c262b61,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797800953,189,base,uniswap-v4-base,,,,0xb20e962bbccc3858b7059813f46f9024716dfeaa9b60744e369a7221657189c7,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797801253,190,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797801253,190,base,uniswap-v4-base,,,,0x89fd990137f79dd7371e3d9a47fa169172019138f72050ab47ff1eaa9fda7021,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797801253,190,base,uniswap-v4-base,,,,0x25a2f7e4c88f1049b907a7d60e4a0fce648bee489f6473f1d7041d0c1ab358a3,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797801553,191,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797801553,191,base,uniswap-v4-base,,,,0xd398d1a37fe6b4f00f5b5758abc8ff6b2df9cd6617eb69b067d74db6736620be,FROGBOY / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797801553,191,base,uniswap-v4-base,,,,0x70d7a613f12936849427e22cb2c0d02ff526bcef0648bfa6deba5f3a1ad36c2c,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797801553,191,base,uniswap-v4-base,,,,0x7da1351df9a69ae2fd0752b5aa082fb9fd1042539e4ab4d8f15fc41da8defa38,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797801853,192,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797801853,192,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797802153,193,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797802153,193,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797802453,194,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797802453,194,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797802753,195,arbitrum,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt arbitrum/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797802753,195,base,aero-slipstream-base,,,,0x4760b87bd7d5babeab498987b94541f00ce8f04d,GEN / USDC 0.01%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797802753,195,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797802753,195,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797802753,195,base,uniswap-v4-base,,,,0x7e2cba8a583290d84348cd00391713824ceeb4ab44af4a2c05b7ec37a73138e5,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797803053,196,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797803053,196,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797803353,197,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797803353,197,base,uniswap-v4-base,,,,0xbf283699e3c2da8f3c75d93b865a6f5dc9892d80c42bbe40a278c01d1e29af5a,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797803653,198,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797803653,198,base,uniswap-v4-base,,,,0xf2f4ad266681fe604ce56c5c50e0ec4541988762095930cfe9238e8ecd59011d,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797803653,198,base,uniswap-v4-base,,,,0xbf283699e3c2da8f3c75d93b865a6f5dc9892d80c42bbe40a278c01d1e29af5a,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797803953,199,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797803953,199,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797804253,200,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797804253,200,base,uniswap-v4-base,,,,0x928580176203ce78b495294c24bace93589b47c1936def1a8ae0f0e1a82f2bf3,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797804553,201,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797804553,201,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=20; fetch_errors=1
+1797804853,202,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797804853,202,base,uniswap-v4-base,,,,0x76c7944ca46b4336f6a8b192d33a5618185637102a786fdf572d72b61e76e9a6,ETHCH / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797805153,203,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797805153,203,base,uniswap-v4-base,,,,0xfddc2b09d89893293f61c40feb8bca5ef63225a400d27676745d7502a644c00c,O / USDC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797805153,203,base,uniswap-v4-base,,,,0x1af8ef710841b8d18637e3e61b1b0bdda8480c472b7d58bacc7564b48c04e19c,Surplus / WETH 1.2%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797805453,204,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797805453,204,base,uniswap-v4-base,,,,0x113151acc51b1917b7bb240ab1c71e657734088b53d9c884c3bdc9283985aca1,GRANT / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797805453,204,base,uniswap-v4-base,,,,0x23e30730301a5b8d197bc7b039502aa381dc80fc26409733e1214fb655ee24d3,GRANT / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797805753,205,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797805753,205,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797806053,206,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/trending_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797806053,206,base,uniswap-v4-base,,,,0x07dea0faaee437ba8580ce2f501ac1504d30067b7f94459eb7b4555744a97d99,GRANT / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797806053,206,base,uniswap-v4-base,,,,0x207417c9beadc250ad6778b028b97e51b796286be532a226fa8d4a6821bed167,GRANT / ETH 0.5%,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,skipped: gt_429_cooldown,
+1797806353,207,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797806353,207,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1
+1797806653,208,base,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,gt base/new_pools HTTP 429: {"status":{"error_code":429;"error_message":"You've exceeded the Rate Limit. Please visit https://ww,
+1797806653,208,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,0,0,,,pool_quote,,no_target_pools; discovered=0; fetch_errors=1

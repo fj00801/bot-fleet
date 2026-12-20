@@ -1,0 +1,2 @@
+timestamp,nvdax_sell_usd,nvdax_buy_usd,nvdax_route,bp_sell_usd,bp_buy_usd,bp_route,issuer_gap_pct,friday_close_usd,nvdax_vs_close_pct,bp_vs_close_pct,nvdax_spread_pct,bp_spread_pct,nvdax_rt65_net_pct,bp_rt65_net_pct,error
+1797731629,141.0285,141.0404,GoonFi V2,140.6169,140.6602,Meteora DLMM>GoonFi V2,0.2928,,,,0.0084,0.0308,-0.0078,-0.0280,
