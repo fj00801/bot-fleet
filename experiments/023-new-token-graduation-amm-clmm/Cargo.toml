@@ -1,0 +1,12 @@
+[package]
+name = "new-token-graduation-amm-clmm"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# HTTP クライアント（async）。rustls + OS のルート証明書（VM の証明書環境でも通る）
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+# async 実行エンジン（reqwest の async 版に必須）
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+# JSON を読み込む用
+serde_json = "1"

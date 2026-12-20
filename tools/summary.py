@@ -129,6 +129,28 @@ CONFIG: dict[str, dict] = {
                 qualified=("col", "qualified"),
                 key_cols=["best_direction"], interval_sec=15,
                 days=14),
+    "021": dict(net_cols=["roundtrip_net_pct"],
+                candidate=("col", "candidate"),
+                qualified=("col", "qualified"),
+                key_cols=["symbol"], interval_sec=180, days=1),
+    "022": dict(net_cols=["roundtrip_best_net_pct"],
+                candidate=("col", "above_candidate"),
+                qualified=("col", "above_threshold"),
+                key_cols=["from_chain", "to_chain"], interval_sec=60, days=7),
+    "023": dict(net_cols=["roundtrip_net_pct"],
+                candidate=("col", "candidate"),
+                qualified=("col", "qualified"),
+                key_cols=["token_mint"], interval_sec=60, days=2),
+    "024": dict(net_cols=["net_pct"],
+                candidate=("col", "above_threshold"),
+                qualified=("col", "qualified"),
+                key_cols=["pair"], interval_sec=300, days=14),
+    # 025: days=3 は観測期間72h（Fail Fast は48hで候補0件 or 最大net<+0.10%）
+    "025": dict(net_cols=["roundtrip_net_pct"],
+                candidate=("col", "candidate"),
+                qualified=("col", "qualified"),
+                key_cols=["network", "pool_address", "direction"],
+                interval_sec=300, days=3),
 }
 
 SUMMARY_FIELDS = [

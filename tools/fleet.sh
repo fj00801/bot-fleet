@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fleet.sh — bot-fleet 14機（exp-017はゲート未通過のため対象外）を1コマンドで一括起動/停止するスクリプト
+# fleet.sh — bot-fleet 19機（exp-017はゲート未通過のため対象外）を1コマンドで一括起動/停止するスクリプト
 #
 # Cursor を閉じても測定プロセスは生き残る（nohup + バックグラウンド）。
 # Cursor 再起動後はこのスクリプト1回で全機復旧できる。
@@ -31,7 +31,7 @@ PID_DIR="$STATE_DIR/pid"
 LOG_DIR="$STATE_DIR/log"
 DRY_RUN="${FLEET_DRY_RUN:-0}"
 
-# 測定中の14機（017は素性確認ゲート通過後に追加）: "番号 ディレクトリ バイナリ名"
+# 測定中の19機（017は素性確認ゲート通過後に追加）: "番号 ディレクトリ バイナリ名"
 FLEET=(
   "002 002-cex-gap cex-gap"
   "004 004-tokenized-equities-weekend tokenized-equities-weekend"
@@ -47,6 +47,11 @@ FLEET=(
   "018 018-solana-lst-apy-lag solana-lst-apy-lag"
   "019 019-solana-maintenance-resume-lag solana-maintenance-resume-lag"
   "020 020-solana-fixed-vs-dlmm-vol-fee fixed-vs-dlmm-vol-fee"
+  "021 021-reward-end-lp-exit-lag reward-end-lp-exit-lag"
+  "022 022-asymmetric-l2-canon-gap asymmetric-l2-canon-gap"
+  "023 023-new-token-graduation-amm-clmm new-token-graduation-amm-clmm"
+  "024 024-holiday-maintenance-lst-peg holiday-maintenance-lst-peg"
+  "025 025-new-dex-vault-subsidy-expiry new-dex-vault-subsidy-expiry"
 )
 
 # .fleet/env があれば読む（FRIDAY_CLOSE_USD 等）
