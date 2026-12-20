@@ -1,0 +1,13 @@
+[package]
+name = "prediction-market-settlement"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# HTTP クライアント（async）。rustls = OpenSSL 不要の TLS。
+# native-roots は OS の証明書ストアを使う（exp-018 と同じ構成）
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "json"] }
+# async 実行エンジン（reqwest の async 版に必須）
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+# JSON を読み込む用
+serde_json = "1"

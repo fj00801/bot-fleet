@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fleet.sh — bot-fleet 19機（exp-017はゲート未通過のため対象外）を1コマンドで一括起動/停止するスクリプト
+# fleet.sh — bot-fleet 25機（exp-017はゲート未通過のため対象外）を1コマンドで一括起動/停止するスクリプト
 #
 # Cursor を閉じても測定プロセスは生き残る（nohup + バックグラウンド）。
 # Cursor 再起動後はこのスクリプト1回で全機復旧できる。
@@ -31,7 +31,7 @@ PID_DIR="$STATE_DIR/pid"
 LOG_DIR="$STATE_DIR/log"
 DRY_RUN="${FLEET_DRY_RUN:-0}"
 
-# 測定中の19機（017は素性確認ゲート通過後に追加）: "番号 ディレクトリ バイナリ名"
+# 測定中の25機（017は素性確認ゲート通過後に追加）: "番号 ディレクトリ バイナリ名"
 FLEET=(
   "002 002-cex-gap cex-gap"
   "004 004-tokenized-equities-weekend tokenized-equities-weekend"
@@ -52,6 +52,12 @@ FLEET=(
   "023 023-new-token-graduation-amm-clmm new-token-graduation-amm-clmm"
   "024 024-holiday-maintenance-lst-peg holiday-maintenance-lst-peg"
   "025 025-new-dex-vault-subsidy-expiry new-dex-vault-subsidy-expiry"
+  "026 026-lst-redemption-queue-discount lst-redemption-queue-discount"
+  "027 027-points-unwind-discount points-unwind-discount"
+  "028 028-buyback-twap-pressure buyback-twap-pressure"
+  "029 029-prediction-market-settlement prediction-market-settlement"
+  "030 030-price-crack-expansion price-crack-expansion"
+  "031 031-bridged-asset-misalignment bridged-asset-misalignment"
 )
 
 # .fleet/env があれば読む（FRIDAY_CLOSE_USD 等）

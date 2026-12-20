@@ -179,5 +179,133 @@ class TestSummary(unittest.TestCase):
         self.assertIn("011-lrt-lst-discount,active,1,1", text)
 
 
+class TestExecConditioningAndExceptions(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.today = date(2026, 12, 20)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_exec_conditioned_split_and_capturable_ratio(self):
+        # exec_book 合格（条件付け）と market_ref 合格（仮昇格）を分離。
+        # 板合計 = 候補2行 (1%+2%)×$65 = $1.95、取得可能 = 条件付け合格のみ $0.65
+        exp = make_exp(self.root, "016-lighter-hyperliquid-exec-cost",
+            "timestamp,symbol,direction,raw_spread_pct,roundtrip_net_pct,"
+            "candidate,qualified,source_type,error\n"
+            "1797600000,PONS,long_lt,0.5000,1.0000,1,1,exec_book,\n"
+            "1797600060,XYZ,long_lt,2.5000,2.0000,1,1,market_ref,\n"
+            "1797600120,BTC,long_lt,0.0100,-0.1000,0,0,exec_book,\n")
+        s = S.summarize_experiment(exp, self.today)
+        self.assertEqual(s.candidate_exec_conditioned_count, 1)
+        self.assertEqual(s.candidate_unconditioned_count, 1)
+        self.assertEqual(s.qualified_exec_conditioned_count, 1)
+        self.assertEqual(s.qualified_unconditioned_count, 1)
+        self.assertEqual(s.promotion_candidate_count, 1)
+        self.assertEqual(s.qualified_exec_basis,
+                         {"exec_book": 1, "market_ref": 1})
+        self.assertAlmostEqual(s.max_net_exec_conditioned_pct, 1.0)
+        self.assertAlmostEqual(s.max_net_unconditioned_pct, 2.0)
+        self.assertAlmostEqual(s.apparent_edge_sum, 1.95)
+        self.assertAlmostEqual(s.capturable_edge_sum, 0.65)
+        self.assertAlmostEqual(s.capturable_ratio_pct, 100 / 3, places=3)
+        self.assertEqual(s.edge_sum_unit, "USD")
+        self.assertIn("PROMOTION_CANDIDATE", s.exception_reasons())
+
+    def test_raw_spread_gt5_exit_check_excluded_from_promotion(self):
+        # pool_quote でも |raw|>5% は EXIT_CHECK_REQUIRED:
+        # 昇格候補・取得可能分に入れない（出口確認が先）
+        exp = make_exp(self.root, "020-solana-fixed-vs-dlmm-vol-fee",
+            "timestamp,best_direction,raw_spread_pct,roundtrip_net_pct,"
+            "start_usdc,candidate,qualified,source_type,error\n"
+            "1797600000,a,6.0000,5.0000,65,1,1,pool_quote,\n"
+            "1797600015,a,-7.0000,0.1000,65,1,0,pool_quote,\n"
+            "1797600030,a,0.5000,0.2000,65,1,1,pool_quote,\n")
+        s = S.summarize_experiment(exp, self.today)
+        self.assertEqual(s.raw_spread_gt5_count, 2)
+        self.assertAlmostEqual(s.raw_spread_max_abs_pct, 7.0)
+        self.assertIn("EXIT_CHECK_REQUIRED", s.exit_check_detail)
+        self.assertEqual(s.qualified_exit_check_count, 1)
+        self.assertEqual(s.promotion_candidate_count, 1)  # 正常行のみ
+        # 板合計は候補3行分、取得可能は正常な条件付け合格1行 (0.2%×$65)
+        self.assertAlmostEqual(s.capturable_edge_sum, 0.13)
+        self.assertIn("EXIT_CHECK_REQUIRED", s.exception_reasons())
+        row = s.to_row()
+        self.assertEqual(row["exit_check_required"], 1)
+
+    def test_candidate_only_omitted_provisional_qualified_kept(self):
+        # 候補のみは省略、market_ref 合格は仮昇格として例外表示に残す
+        exp = make_exp(self.root, "015-weekend-perp-spot-fr",
+            "timestamp,symbol,raw_spread_pct,roundtrip_net_pct,"
+            "candidate_net,qualified,source_type,error\n"
+            "1797600000,PURR,0.9000,0.3000,1,0,market_ref,\n")
+        s = S.summarize_experiment(exp, self.today)
+        self.assertFalse(s.is_exception())
+        exp2 = make_exp(self.root, "013-pendle-pt-yt-discount",
+            "timestamp,target,raw_spread_pct,net_pct,start_usdc,"
+            "qualified,source_type,error\n"
+            "1797600000,pt-a,0.9000,0.5000,65,1,aggregator_best,\n")
+        s2 = S.summarize_experiment(exp2, self.today)
+        self.assertEqual(s2.promotion_candidate_count, 0)
+        self.assertIn("PROVISIONAL_QUALIFIED", s2.exception_reasons())
+
+    def test_silent_stop_and_failfast_reached(self):
+        exp = make_exp(self.root, "011-lrt-lst-discount",
+            "timestamp,pair,net_discount_pct,qualified,error\n"
+            "1797600000,weETH/ETH,-0.0500,0,\n")
+        # now 未指定では無言停止を判定しない（古いCSVの誤判定防止）
+        s = S.summarize_experiment(exp, self.today)
+        self.assertFalse(s.silent_stop)
+        self.assertIsNone(s.last_row_age_h)
+        # 最終行から7時間後（閾値 max(6h, 300s×20=1.7h)=6h）→ 無言停止疑い
+        s = S.summarize_experiment(exp, self.today,
+                                   now_ts=1797600000 + 7 * 3600)
+        self.assertTrue(s.silent_stop)
+        self.assertAlmostEqual(s.last_row_age_h, 7.0)
+        self.assertIn("SILENT_STOP", s.exception_reasons())
+        # Fail Fast 到達（007: 起算12-19+2日=12-21、当日で残0）
+        exp7 = make_exp(self.root, "007-sonic-unichain-pool-gap",
+            "timestamp,target,net_pct,qualified,error\n"
+            "1797600000,t,-0.1000,0,\n")
+        s7 = S.summarize_experiment(exp7, date(2026, 12, 21))
+        self.assertEqual(s7.fail_fast_remaining_days, 0)
+        self.assertIn("FAILFAST_REACHED", s7.exception_reasons())
+
+    def test_board_liquidity_at_max_net_and_jpy_edge(self):
+        exp = make_exp(self.root, "007-sonic-unichain-pool-gap",
+            "timestamp,target,net_pct,reserve_usd,qualified,error\n"
+            "1797600000,t,0.1000,100000,0,\n"
+            "1797600060,t,0.5000,6500,0,\n")
+        s = S.summarize_experiment(exp, self.today)
+        self.assertAlmostEqual(s.board_liquidity_usd_at_max_net, 6500)
+        self.assertEqual(s.liquidity_basis, "reserve_usd")
+        self.assertAlmostEqual(s.notional_vs_liquidity_pct, 1.0)  # $65/$6500
+        # exp-002 は円建て: 板合計=候補行の net_jpy 合計、
+        # 取得可能=persist再測（条件付け）合格行のみ
+        exp2 = make_exp(self.root, "002-cex-gap",
+            "timestamp,direction,net_gap_pct_10k,net_jpy_10k,"
+            "persist_10s_net_pct,error\n"
+            "1797600000,d,0.0500,5.0,0.0200,\n"
+            "1797600005,d,0.0300,3.0,-0.0100,\n")
+        s2 = S.summarize_experiment(exp2, self.today)
+        self.assertEqual(s2.edge_sum_unit, "JPY")
+        self.assertAlmostEqual(s2.apparent_edge_sum, 8.0)
+        self.assertAlmostEqual(s2.capturable_edge_sum, 5.0)
+        self.assertAlmostEqual(s2.capturable_ratio_pct, 62.5)
+
+    def test_mixed_source_type_is_unconditioned(self):
+        # pool_quote+market_ref は弱い側に倒す（片レグ未執行価格）
+        conditioned, basis = S.exec_condition(
+            {"source_type": "pool_quote+market_ref"})
+        self.assertFalse(conditioned)
+        self.assertEqual(basis, "pool_quote+market_ref")
+        conditioned, _ = S.exec_condition({"back_weth": "0.04"})
+        self.assertTrue(conditioned)  # 出口quote実測
+        conditioned, basis = S.exec_condition({})
+        self.assertFalse(conditioned)
+        self.assertEqual(basis, "unconditioned")
+
+
 if __name__ == "__main__":
     unittest.main()
