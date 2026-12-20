@@ -72,3 +72,47 @@ Fail Fast 残1日以下、データなしの機だけ表示し、
 - 旧CSVに新列が無い行は、net 列のフォールバックで拾う。
   列ずれ等の壊れた行は malformed_rows に数えて落とさない。
 - Python 3 標準ライブラリのみ。鍵・ネットワーク不要。
+
+---
+
+# tools — フリート一括起動（fleet.sh）
+
+測定中10機（002/004/007/008/010/011/012/013/014/015）を
+Cursor のターミナル10個ではなく、バックグラウンドプロセスとして回す。
+Cursor を閉じても・アプデで再起動しても測定は止まらず、
+復旧は1コマンドで済む。tmux 等の外部ツールは不要（bash のみ）。
+
+## 使い方
+
+```bash
+cd ~/programing/rust-workspace/bot-fleet
+tools/fleet.sh start            # 全10機をビルドして一括起動
+tools/fleet.sh status           # 状態一覧（最終ログ行付き）
+tools/fleet.sh logs 007         # exp-007 のログ末尾30行（-f で追尾）
+tools/fleet.sh stop             # 全機停止（SIGINT→SIGTERM）
+tools/fleet.sh restart 011      # 1機だけ再起動（コード更新時）
+tools/fleet.sh start --no-build # ビルド省略で起動（速い）
+```
+
+番号は `7` のような短縮も可。未指定なら全機が対象。
+
+## 仕組み・留保
+
+- 各機は `experiments/<dir>/` で `target/release/<binary>` を
+  `nohup` 起動する（`cargo run` 経由でないのでビルドロック競合なし）。
+  CSV は従来どおり各実験の `data/` に出る。起動のたびに新しい CSV。
+- ログは `.fleet/log/exp-XXX.log`、PID は `.fleet/pid/exp-XXX.pid`。
+  `.fleet/` は git 管理外（自己除外の .gitignore を自動生成）。
+  ログは追記され続けるので、たまに消してよい。
+- 起動済みの機はスキップする（二重起動防止）。Cursor ターミナルで
+  手動起動中の機も検出してスキップするので、移行時は先に
+  ターミナル側を Ctrl+C で止めてから `start` すること。
+- exp-004 の金曜終値は `.fleet/env` に書いておくと毎回読まれる
+  （週ごとに更新）: `echo 'FRIDAY_CLOSE_USD=141.22' > .fleet/env`
+- 停止は Ctrl+C 相当の SIGINT。CSV はラウンドごとに flush される
+  ので安全。止まらない機は SIGTERM、それでも駄目なら `--force`。
+- 既定ラウンド数で自然終了する機（002: 約5時間、004: 48時間、
+  007: 24時間等）は、終わったら `status` で「停止」と出る。
+  再開は `tools/fleet.sh start 002` のように個別に。
+- 新実験を足したら `tools/fleet.sh` の `FLEET` 表に1行追加する。
+- PC 自体の再起動・シャットダウンでは止まる（VPS 化までの割り切り）。
