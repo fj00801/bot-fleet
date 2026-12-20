@@ -70,9 +70,19 @@ ETH $1,564.7、開始 0.041542 WETH（$65）での往復 quote:
   rsETH / arb-ezeth は流動性が薄く（GeckoTerminal プール reserve 数千ドル級）、
   売り戻し側の滑りが大きい。weETH は mainnet プール reserve $3〜8M 級で往復も浅い。
 - Paraswap は VM から約15回連続呼び出しで HTTP 429（rate limit）。
-  対策として quote 間隔 1500ms、403/429 は再試行せず error 列に即記録する設計
-  （exp-010 の教訓）。300秒間隔 × 22 quote/ラウンドなら PC 実行では余裕がある想定
-  だが、429 率は CSV の error 列で実測して判定材料にする。
+  当初対策は quote 間隔 1500ms、403/429 は再試行せず error 列に即記録する設計
+  （exp-010 の教訓）だったが、**初夜（2026-12-19 16:15〜12-20 10:19、2,127行）
+  のエラー率は13.6%で全て429** だった（qualified 0件、net 最大 −0.004%）。
+- 2026-12-20 panel 結論を受けて429対策を強化（exp-010/012 と同形式）:
+  ① quote 間隔 1500ms → **4000ms**（22 quote/ラウンドで約88秒、300秒間隔内に
+  収まる）② **ペア別サーキットブレーカー**（連続429が3回でそのペアを
+  6ラウンド＝約30分停止し、1回プローブ。プローブ再429で即再停止、
+  成功で復帰）③ **429直後の追加バックオフ15秒**（次の quote 前に1回だけ）。
+  停止中の行は error 列に `skipped:` と明記し、実APIエラー率とは分けて
+  数える（summary.py が別計数。欠測を「候補なし」と読ませない）。
+  調整は `QUOTE_INTERVAL_MS` / `PARASWAP_429_TRIP` /
+  `PARASWAP_COOLDOWN_ROUNDS` / `PARASWAP_429_BACKOFF_MS` で上書き可。
+  効果は次回 CSV のエラー率（skipped 除く）と skipped 率で判定材料にする。
 - DefiLlama `yields.llama.fi/lsdRates` には LRT（weETH/ezETH/rsETH）が
   含まれていない（2026-12-19 確認、31件は LSD のみ）。償還レートの鍵なし
   参照源は未確認のため、v1 の参照は市場価格（coins）を使う（留保参照）。
@@ -133,7 +143,10 @@ ETH $1,564.7、開始 0.041542 WETH（$65）での往復 quote:
 - `cargo run --release`（既定 4032回 × 300秒 = 14日分。Ctrl+C で止めても CSV は残る）
 - 動作確認: `ROUNDS=2 INTERVAL_SEC=5 cargo run --release`
 - 記録: `data/run-<起動時刻>.csv`（1ラウンド = 対象11行）
-- 調整: `THRESHOLD_PCT` を環境変数で上書き可。テスト用に
+- 調整: `THRESHOLD_PCT` を環境変数で上書き可。429対策は
+  `QUOTE_INTERVAL_MS`（既定4000）/ `PARASWAP_429_TRIP`（既定3）/
+  `PARASWAP_COOLDOWN_ROUNDS`（既定6）/ `PARASWAP_429_BACKOFF_MS`
+  （既定15000）で上書き可。テスト用に
   `PARASWAP_BASE_URL` / `LLAMA_BASE_URL` で API base を差し替え可（既定は本番）
 - 読み取り専用・dry-run。鍵・ウォレット・発注コードなし。PC 実行前提
   （VM は Paraswap 429 が出やすい）

@@ -11,6 +11,12 @@
 // 教訓（exp-001/005/009）: 入口の割安は出口の割引で消えることがある。
 // 判定は出口込み net、raw_spread は「どこで何が起きたか」の記録。
 // 読み取り専用・dry-run。鍵・発注コードなし。
+// 2026-12-20 panel 結論: 初夜エラー率13.6%・全て Paraswap 429。
+// 対策として quote 間隔を 1500ms -> 4000ms に延長（22 quote/ラウンドで
+// 約88秒、300秒間隔内に収まる）、ペア別サーキットブレーカー
+// （連続429で一時停止→定期プローブ、exp-010/012 と同形式）と
+// 429 直後の追加バックオフを入れた。停止中の行は error 列に skipped と
+// 明記し、実APIエラー率とは分けて数える（欠測を「候補なし」と読ませない）。
 // 使い方: cargo run --release（ROUNDS / INTERVAL_SEC は環境変数で変更可。
 //         既定 4032回 × 300秒 = 14日分。動作確認は ROUNDS=2 INTERVAL_SEC=5）
 use serde_json::Value;
@@ -24,7 +30,13 @@ const LLAMA_COINS: &str = "https://coins.llama.fi/prices/current";
 const TRADE_USD: f64 = 65.0; // ¥10,000 相当
 const DEFAULT_THRESHOLD_PCT: f64 = 0.40; // 合格の形: 出口込み net +0.40%以上
 const SUSTAIN_SEC: u64 = 1800; // 合格の形: 30分持続
-const QUOTE_INTERVAL_MS: u64 = 1500; // Paraswap 429 対策（2026-12-19 VM 実測）
+
+// Paraswap 429 対策（env で上書き可）: QUOTE_INTERVAL_MS /
+// PARASWAP_429_TRIP / PARASWAP_COOLDOWN_ROUNDS / PARASWAP_429_BACKOFF_MS
+const DEFAULT_QUOTE_INTERVAL_MS: u64 = 4000; // 旧1500ms。初夜429率13.6%を受け延長
+const DEFAULT_429_TRIP: u64 = 3; // 連続429この回数でペアを一時停止
+const DEFAULT_COOLDOWN_ROUNDS: u64 = 6; // 停止ラウンド数（300秒間隔で約30分）後に1回プローブ
+const DEFAULT_429_BACKOFF_MS: u64 = 15000; // 429直後、次の quote 前に追加で待つ
 
 const CSV_HEADER: &str = "timestamp,pair,chain,network,ref_eth_usd,ref_lst_usd,\
 ref_rate_eth,start_weth,lst_amount,implied_rate_eth,raw_spread_pct,entry_net_pct,\
@@ -191,6 +203,41 @@ fn episode_sustained(above_since: Option<u64>, ts: u64) -> bool {
         .unwrap_or(false)
 }
 
+/// ペア別サーキットブレーカー（Paraswap 429 対策、exp-010/012 と同形式）。
+/// 連続429が trip 回に達したペアは cooldown ラウンド停止し、その後
+/// 1回だけプローブする。プローブ成功で通常復帰、再び429なら再停止。
+/// 429 を出し続けるペアを叩き続けず、他ペアの測定と API 枠を守るための仕組み。
+/// 停止中の行は error 列に skipped と明記し、実APIエラーとは分けて数える。
+#[derive(Default)]
+struct RouteCircuit {
+    consecutive_429: u64,
+    skip_until_round: u64, // このラウンド未満はスキップ（0 = 停止なし）
+}
+
+impl RouteCircuit {
+    fn should_skip(&self, round: u64) -> bool {
+        round < self.skip_until_round
+    }
+    /// 結果を記録する。is_429 のときだけ連続カウントを進める。
+    fn record(&mut self, round: u64, is_429: bool, trip: u64, cooldown_rounds: u64) {
+        if is_429 {
+            self.consecutive_429 += 1;
+            if self.consecutive_429 >= trip {
+                self.skip_until_round = round + cooldown_rounds;
+                // プローブで再び429なら即再停止できるよう、カウントは trip-1 に戻す
+                self.consecutive_429 = trip.saturating_sub(1);
+            }
+        } else {
+            self.consecutive_429 = 0;
+            self.skip_until_round = 0;
+        }
+    }
+}
+
+fn is_http_429(err: &str) -> bool {
+    err.contains("429")
+}
+
 // ---- 取得 ----
 
 async fn get_json(client: &reqwest::Client, url: &str) -> Result<Value, String> {
@@ -299,6 +346,10 @@ async fn main() {
     let rounds = env_u64("ROUNDS", 4032); // 14日 × 288回/日
     let interval_sec = env_u64("INTERVAL_SEC", 300);
     let threshold = env_f64("THRESHOLD_PCT", DEFAULT_THRESHOLD_PCT);
+    let quote_interval_ms = env_u64("QUOTE_INTERVAL_MS", DEFAULT_QUOTE_INTERVAL_MS);
+    let trip_429 = env_u64("PARASWAP_429_TRIP", DEFAULT_429_TRIP).max(1);
+    let cooldown_rounds = env_u64("PARASWAP_COOLDOWN_ROUNDS", DEFAULT_COOLDOWN_ROUNDS);
+    let backoff_429_ms = env_u64("PARASWAP_429_BACKOFF_MS", DEFAULT_429_BACKOFF_MS);
 
     let _ = fs::create_dir_all("data");
     let path = format!("data/run-{}.csv", now_unix());
@@ -308,7 +359,12 @@ async fn main() {
         .open(&path)
         .expect("csv open");
     let _ = writeln!(file, "{CSV_HEADER}");
-    println!("exp-011 lrt-lst-discount: rounds={rounds} interval={interval_sec}s threshold={threshold}% trade=${TRADE_USD} -> {path}");
+    println!(
+        "exp-011 lrt-lst-discount: rounds={rounds} interval={interval_sec}s \
+         threshold={threshold}% trade=${TRADE_USD} quote_interval={quote_interval_ms}ms \
+         paraswap_429_trip={trip_429} paraswap_cooldown={cooldown_rounds}rounds \
+         paraswap_429_backoff={backoff_429_ms}ms -> {path}"
+    );
 
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(30))
@@ -319,6 +375,10 @@ async fn main() {
     // 持続時間の追跡: pair id -> 閾値超えが続いている開始時刻。
     // エラー行・閾値割れで区間は切れる（保守的に数える。DESIGN.md 参照）
     let mut above_since: HashMap<&'static str, u64> = HashMap::new();
+    // ペア別サーキットブレーカー（Paraswap 429 対策）
+    let mut circuits: HashMap<&'static str, RouteCircuit> = HashMap::new();
+    // 429 直後に次の quote 前へ追加する待ち時間（1回だけ適用して消す）
+    let mut pending_backoff_ms: u64 = 0;
     // サイズ決め用 ETH 価格。参照取得失敗時は直近値を流用し error 列に明記する
     let mut last_eth_usd: Option<f64> = None;
 
@@ -338,6 +398,7 @@ async fn main() {
 
         let mut above_now: Vec<&'static str> = Vec::new();
         let mut errors = 0usize;
+        let mut skipped = 0usize;
         let mut best_line = String::new();
         let mut best_net = f64::MIN;
 
@@ -367,28 +428,49 @@ async fn main() {
             };
             let start_weth = TRADE_USD / eth_price;
 
-            // 買い quote -> 売り戻し quote（出口込み）。429 対策に間隔を空ける
-            tokio::time::sleep(Duration::from_millis(QUOTE_INTERVAL_MS)).await;
-            let buy = fetch_quote(&client, pair.network, pair.weth, pair.lst, start_weth).await;
+            // 買い quote -> 売り戻し quote（出口込み）。429 対策:
+            // 間隔延長＋429直後バックオフ＋ペア別サーキットブレーカー
             let (mut lst_amount, mut gas_buy, mut back_weth, mut gas_sell) =
                 (None, None, None, None);
             let mut quote_err = String::new();
-            match buy {
-                Ok(b) => {
-                    lst_amount = Some(b.dest_amount);
-                    gas_buy = Some(b.gas_usd);
-                    tokio::time::sleep(Duration::from_millis(QUOTE_INTERVAL_MS)).await;
-                    match fetch_quote(&client, pair.network, pair.lst, pair.weth, b.dest_amount)
-                        .await
-                    {
-                        Ok(s) => {
-                            back_weth = Some(s.dest_amount);
-                            gas_sell = Some(s.gas_usd);
+            let circuit = circuits.entry(pair.id).or_default();
+            if circuit.should_skip(round) {
+                // 意図的停止。APIエラーと区別できるよう skipped と明記する
+                // （summary.py は error 列が skipped: で始まる行を別計数する）
+                quote_err = format!(
+                    "skipped: paraswap circuit open (429 x{trip_429}; probe at round {})",
+                    circuit.skip_until_round
+                );
+            } else {
+                tokio::time::sleep(Duration::from_millis(
+                    quote_interval_ms + pending_backoff_ms,
+                ))
+                .await;
+                pending_backoff_ms = 0;
+                let buy = fetch_quote(&client, pair.network, pair.weth, pair.lst, start_weth).await;
+                match buy {
+                    Ok(b) => {
+                        lst_amount = Some(b.dest_amount);
+                        gas_buy = Some(b.gas_usd);
+                        tokio::time::sleep(Duration::from_millis(quote_interval_ms)).await;
+                        match fetch_quote(&client, pair.network, pair.lst, pair.weth, b.dest_amount)
+                            .await
+                        {
+                            Ok(s) => {
+                                back_weth = Some(s.dest_amount);
+                                gas_sell = Some(s.gas_usd);
+                            }
+                            Err(e) => quote_err = format!("sell quote: {e}"),
                         }
-                        Err(e) => quote_err = format!("sell quote: {e}"),
                     }
+                    Err(e) => quote_err = format!("buy quote: {e}"),
                 }
-                Err(e) => quote_err = format!("buy quote: {e}"),
+                // 買い・売りどちらで出てもペア単位で429を数える
+                let hit_429 = is_http_429(&quote_err);
+                circuit.record(round, hit_429, trip_429, cooldown_rounds);
+                if hit_429 {
+                    pending_backoff_ms = backoff_429_ms;
+                }
             }
 
             let implied = lst_amount.map(|l| implied_rate_eth(start_weth, l));
@@ -429,14 +511,22 @@ async fn main() {
                         format!("top {} net {:+.3}% raw {}", pair.id, n, fmt(raw_spread, 3));
                 }
             }
-            let err = [ref_err.as_str(), quote_err.as_str()]
-                .iter()
-                .filter(|s| !s.is_empty())
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(" ")
-                .replace(',', ";");
-            if !err.is_empty() {
+            // skipped 行は error 列の先頭に skipped: を置く（summary.py の
+            // 別計数条件）。参照取得失敗が重なっても先頭は変えない
+            let err = if quote_err.starts_with("skipped:") {
+                [quote_err.as_str(), ref_err.as_str()]
+            } else {
+                [ref_err.as_str(), quote_err.as_str()]
+            }
+            .iter()
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .replace(',', ";");
+            if err.starts_with("skipped:") {
+                skipped += 1;
+            } else if !err.is_empty() {
                 errors += 1;
             }
             let _ = writeln!(
@@ -472,7 +562,7 @@ async fn main() {
             .map(|(k, since)| format!("{k}({}分)", (ts - since) / 60))
             .collect();
         println!(
-            "[{round}/{rounds}] ts={ts} 閾値超え{}件 30分持続{:?} errors={errors} | {}",
+            "[{round}/{rounds}] ts={ts} 閾値超え{}件 30分持続{:?} errors={errors} skipped={skipped} | {}",
             above_now.len(),
             sustained,
             if best_line.is_empty() {
@@ -557,6 +647,47 @@ mod tests {
         assert_eq!(prices["coingecko:ethereum"], 1564.7);
         let rate = prices["ethereum:0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"] / 1564.7;
         assert!((rate - 1.1091).abs() < 0.001, "rate={rate}");
+    }
+
+    #[test]
+    fn paraswap_circuit_trips_and_probes() {
+        let mut c = RouteCircuit::default();
+        // 連続2回までは停止しない
+        c.record(1, true, 3, 6);
+        c.record(2, true, 3, 6);
+        assert!(!c.should_skip(3));
+        // 3回目で停止し、round 9 未満はスキップ、9 でプローブ
+        c.record(3, true, 3, 6);
+        assert!(c.should_skip(4));
+        assert!(c.should_skip(8));
+        assert!(!c.should_skip(9));
+        // プローブで再び429なら即再停止
+        c.record(9, true, 3, 6);
+        assert!(c.should_skip(10));
+        assert!(!c.should_skip(15));
+        // プローブ成功で通常復帰し、連続カウントもリセット
+        c.record(15, false, 3, 6);
+        assert!(!c.should_skip(16));
+        c.record(16, true, 3, 6);
+        assert!(!c.should_skip(17));
+    }
+
+    #[test]
+    fn paraswap_circuit_ignores_non_429() {
+        let mut c = RouteCircuit::default();
+        c.record(1, true, 3, 6);
+        c.record(2, true, 3, 6);
+        // 429 以外（成功・他エラー）で連続カウントが切れる
+        c.record(3, false, 3, 6);
+        c.record(4, true, 3, 6);
+        c.record(5, true, 3, 6);
+        assert!(!c.should_skip(6));
+        assert!(is_http_429("buy quote: http 429 Too Many Requests"));
+        assert!(is_http_429("sell quote: http 429 Too Many Requests"));
+        assert!(!is_http_429("http 403 Forbidden"));
+        // skipped 行は summary.py が別計数できる形（先頭が skipped:）
+        let skipped_err = "skipped: paraswap circuit open (429 x3; probe at round 9)";
+        assert!(skipped_err.starts_with("skipped:"));
     }
 
     #[test]
