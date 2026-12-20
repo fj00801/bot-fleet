@@ -1,0 +1,14 @@
+[package]
+name = "lighter-hyperliquid-exec-cost"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# HTTP クライアント（async）。rustls = OpenSSL 不要の TLS。
+# Lighter の証明書チェーンは webpki roots で UnknownIssuer になる（2026-12-20 実測。
+# curl のシステムCAでは検証OK）ため、OS の証明書ストアを使う native-roots にする
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+# async 実行エンジン（reqwest の async 版に必須）
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+# JSON を読み込む用
+serde_json = "1"

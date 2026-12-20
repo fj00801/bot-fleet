@@ -105,6 +105,30 @@ CONFIG: dict[str, dict] = {
                 qualified=("col", "qualified"),
                 key_cols=["symbol"], interval_sec=600,
                 start="2026-12-19", days=14),
+    "016": dict(net_cols=["roundtrip_net_pct"],
+                candidate=("col", "candidate"),
+                qualified=("col", "qualified"),
+                key_cols=["symbol", "direction"], interval_sec=60,
+                start="2026-12-20", days=7),
+    "017": dict(net_cols=["net_exit_pct"],
+                candidate=("net>=", 0.20),
+                qualified=("col", "qualified"),
+                key_cols=["pair"], interval_sec=300, days=14),
+    # 018: days=7 は Fail Fast 期限（7日で qualified エピソード0件なら終了）。
+    # start 未設定のため CSV 最古 timestamp から数える
+    "018": dict(net_cols=["roundtrip_net_pct"],
+                candidate=("col", "candidate"),
+                qualified=("col", "qualified"),
+                key_cols=["target"], interval_sec=300, days=7),
+    "019": dict(net_cols=["net_pct"],
+                candidate=("col", "above_candidate"),
+                qualified=("col", "qualified"),
+                key_cols=["exchange", "symbol"], interval_sec=60, days=14),
+    "020": dict(net_cols=["roundtrip_net_pct"],
+                candidate=("col", "candidate"),
+                qualified=("col", "qualified"),
+                key_cols=["best_direction"], interval_sec=15,
+                days=14),
 }
 
 SUMMARY_FIELDS = [
