@@ -86,8 +86,7 @@ CONFIG: dict[str, dict] = {
                 key_cols=[], interval_sec=30, ended=True),
     "004": dict(notional_usd=65, net_cols=["nvdax_rt65_net_pct", "bp_rt65_net_pct"],
                 candidate=("abscol>", "issuer_gap_pct", 0.5),
-                key_cols=[], interval_sec=3600,
-                start="2026-12-19", days=14),
+                key_cols=[], interval_sec=3600, ended=True),  # 2026-12-21 FJ判定 Fail Fast終了
     "005": dict(net_cols=["a_pnl_pct", "b_pnl_pct"], candidate=("net>", 0.0),
                 key_cols=[], interval_sec=30, ended=True),
     "006": dict(net_cols=["gap_pct"], candidate=("net>", 0.10),
@@ -95,13 +94,12 @@ CONFIG: dict[str, dict] = {
     "007": dict(notional_usd=65, net_cols=["roundtrip_exec_net_pct", "exec_net_pct", "net_pct"],
                 candidate=("col>=", "net_pct", 0.30),
                 qualified=("col", "qualified"),
-                key_cols=["target"], interval_sec=60,
-                start="2026-12-19", days=2),
+                key_cols=["target"], interval_sec=60, ended=True),  # 2026-12-21 FJ判定 終了（両レグ欠測・再測なし）
     "008": dict(notional_usd=65, net_cols=["price_spread_net_pct"],
                 candidate=("col", "above_threshold"),
                 qualified=("col", "above_threshold"),
                 key_cols=["symbol"], interval_sec=300,
-                start="2026-12-19", days=3),
+                start="2026-12-21", days=14),  # 2026-12-21 観測降格（キュー外・測定継続、14日後に再確認）
     "009": dict(notional_usd=65, net_cols=["net_exec_pct"], candidate=("col", "above_threshold"),
                 key_cols=["target"], interval_sec=300, ended=True),
     "010": dict(net_cols=["roundtrip_best_net_pct"],

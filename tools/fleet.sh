@@ -31,11 +31,9 @@ PID_DIR="$STATE_DIR/pid"
 LOG_DIR="$STATE_DIR/log"
 DRY_RUN="${FLEET_DRY_RUN:-0}"
 
-# 測定中の28機（017は素性確認ゲート通過後に追加）: "番号 ディレクトリ バイナリ名"
+# 測定中の26機（017は素性確認ゲート通過後に追加。004/007は2026-12-21判定で終了し除外、008は観測降格で測定継続）: "番号 ディレクトリ バイナリ名"
 FLEET=(
   "002 002-cex-gap cex-gap"
-  "004 004-tokenized-equities-weekend tokenized-equities-weekend"
-  "007 007-sonic-unichain-pool-gap sonic-unichain-pool-gap"
   "008 008-perp-spot-basis perp-spot-basis"
   "010 010-bridge-delay bridge-delay"
   "011 011-lrt-lst-discount lrt-lst-discount"
